@@ -7,22 +7,18 @@ import { useApp } from '@/state/AppStore'
 import { useLang } from '@/state/LanguageContext'
 import { Button } from '@/components/ui'
 
-const CONFIGURED_APP_URL = process.env.NEXT_PUBLIC_APP_URL?.trim()
+const CONFIGURED_APP_URL = process.env.NEXT_PUBLIC_APP_URL?.trim() || 'https://savory-kappa.vercel.app/workspace'
 
 export function MobileHandoffCard() {
   const { t } = useLang()
   const router = useRouter()
   const { reset, startEditProfile } = useApp()
-  const [mobileUrl, setMobileUrl] = useState(CONFIGURED_APP_URL || 'https://savory.vercel.app/workspace')
+  const [mobileUrl, setMobileUrl] = useState(CONFIGURED_APP_URL)
   const [copied, setCopied] = useState(false)
   const [resetDone, setResetDone] = useState(false)
 
   useEffect(() => {
-    if (CONFIGURED_APP_URL) {
-      setMobileUrl(CONFIGURED_APP_URL)
-    } else if (typeof window !== 'undefined') {
-      setMobileUrl(`${window.location.origin}/workspace`)
-    }
+    setMobileUrl(CONFIGURED_APP_URL)
   }, [])
 
   const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&color=191a18&bgcolor=ffffff&data=${encodeURIComponent(mobileUrl)}`
