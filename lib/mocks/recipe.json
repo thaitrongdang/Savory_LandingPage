@@ -1,0 +1,122 @@
+{
+  "id": "66b74491-0a8f-5aa4-98d7-fc51d06e3a4b",
+  "slug": "hv-vn-nam-2-p2-fried-tofu-with-lemongrass-and-chili",
+  "name": "Đậu hũ chiên sả ớt",
+  "name_vi": "Đậu hũ chiên sả ớt",
+  "name_en": "Fried Tofu with Lemongrass and Chili",
+  "image_url": "/assets/food/dauphu.jpg",
+  "cuisine": "viet_nam",
+  "cuisine_subregion": "Miền Nam",
+  "meal_type": [
+    "lunch",
+    "dinner"
+  ],
+  "diet_tags": [
+    "vegetarian",
+    "vegan",
+    "keto",
+    "low_carb",
+    "low_sugar",
+    "eat_clean"
+  ],
+  "allergens": [
+    "đậu nành"
+  ],
+  "equipment": [
+    "stove"
+  ],
+  "cook_time_min": 20,
+  "base_servings": 2,
+  "est_cost_per_serving_vnd": 6000,
+  "ingredients": [
+    {
+      "ingredient_id": "b2520fd2-9e01-5384-9244-99fb0523cd6f",
+      "name": "Đậu hũ trắng",
+      "name_vi": "Đậu hũ trắng",
+      "name_en": "Firm tofu",
+      "qty": 250,
+      "unit": "g",
+      "unit_vi": "g",
+      "unit_en": "g"
+    },
+    {
+      "ingredient_id": "4a2987c4-d154-50df-85f2-f8ce2d5b2e11",
+      "name": "Sả cây",
+      "name_vi": "Sả cây",
+      "name_en": "Lemongrass",
+      "qty": 20,
+      "unit": "g",
+      "unit_vi": "g",
+      "unit_en": "g"
+    },
+    {
+      "ingredient_id": "66c79bf3-129c-594c-96c3-f401959642ea",
+      "name": "Ớt hiểm",
+      "name_vi": "Ớt hiểm",
+      "name_en": "Fresh bird-eye chili",
+      "qty": 6,
+      "unit": "g",
+      "unit_vi": "g",
+      "unit_en": "g"
+    },
+    {
+      "ingredient_id": "aa33a254-8058-56f2-94f3-13a7f28869cd",
+      "name": "Muối biển",
+      "name_vi": "Muối biển",
+      "name_en": "Sea salt",
+      "qty": 6,
+      "unit": "g",
+      "unit_vi": "g",
+      "unit_en": "g"
+    },
+    {
+      "ingredient_id": "2409fa8e-a95f-573f-925d-eb82ccadbef5",
+      "name": "Dầu ăn",
+      "name_vi": "Dầu ăn",
+      "name_en": "Vegetable cooking oil",
+      "qty": 40,
+      "unit": "ml",
+      "unit_vi": "ml",
+      "unit_en": "ml"
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "text": "Đậu hũ cắt miếng vừa ăn, ướp với muối và tiêu.",
+      "text_vi": "Đậu hũ cắt miếng vừa ăn, ướp với muối và tiêu.",
+      "text_en": "Cut the tofu into bite-sized pieces, marinate with salt and pepper.",
+      "minutes": 5
+    },
+    {
+      "n": 2,
+      "text": "Cho dầu vào chảo, phi thơm sả và ớt, sau đó cho đậu hũ vào chiên vàng.",
+      "text_vi": "Cho dầu vào chảo, phi thơm sả và ớt, sau đó cho đậu hũ vào chiên vàng.",
+      "text_en": "Heat oil in a pan, sauté lemongrass and chili until fragrant, then add the tofu and fry until golden.",
+      "minutes": 5
+    },
+    {
+      "n": 3,
+      "text": "Chiên đều các mặt cho đến khi đậu hũ giòn.",
+      "text_vi": "Chiên đều các mặt cho đến khi đậu hũ giòn.",
+      "text_en": "Fry until all sides are crispy.",
+      "minutes": 5
+    },
+    {
+      "n": 4,
+      "text": "Dọn ra đĩa và thưởng thức.",
+      "text_vi": "Dọn ra đĩa và thưởng thức.",
+      "text_en": "Serve on a plate and enjoy.",
+      "minutes": 5
+    }
+  ],
+  "macros": {
+    "kcal": 300,
+    "protein_g": 20,
+    "carb_g": 15,
+    "fat_g": 15
+  },
+  "source": "seed",
+  "source_name": "Savory Bếp Việt Chuẩn Hóa",
+  "source_url": "https://cookpad.com/vn"
+}

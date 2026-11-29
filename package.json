@@ -1,0 +1,37 @@
+{
+  "name": "savory-landing",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test:ai": "tsx --test tests/ai/normalize-and-catalog.test.ts tests/ai/plan-recipe-taste.test.ts tests/ai/rag-and-cost.test.ts",
+    "harvest:recipes": "tsx --env-file=.env.local scripts/harvest-recipes.ts",
+    "seed:recipes": "tsx --env-file=.env.local scripts/seed-recipes.ts",
+    "seed:recipes:dry": "tsx scripts/seed-recipes.ts --dry-run",
+    "eval:ai": "tsx --env-file=.env.local scripts/eval-ai.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.475.0",
+    "next": "^15.2.0",
+    "openai": "^7.65.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tailwindcss": "^4.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.0"
+  }
+}
