@@ -28,12 +28,12 @@ interface Props {
 }
 
 const MACROS = [
-  { key: 'proteinG', label: 'Đạm', labelEn: 'Protein', color: '#1D4ED8', kcalPerG: 4 },
-  { key: 'carbsG', label: 'Tinh bột', labelEn: 'Carbs', color: '#F5B100', kcalPerG: 4 },
-  { key: 'fatG', label: 'Béo', labelEn: 'Fat', color: '#E84C2B', kcalPerG: 9 },
+  { key: 'proteinG', label: 'Đạm', labelEn: 'Protein', color: '#9FCBB9', kcalPerG: 4 },
+  { key: 'carbsG', label: 'Tinh bột', labelEn: 'Carbs', color: '#C7DC86', kcalPerG: 4 },
+  { key: 'fatG', label: 'Béo', labelEn: 'Fat', color: '#E9CF9C', kcalPerG: 9 },
 ] as const
 
-function ShareButton({ recipeId, title }: { recipeId: string; title: string }) {
+function ShareButton({ recipeId, title, compact }: { recipeId: string; title: string; compact?: boolean }) {
   const { t: tr } = useLang()
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const t = useRef<number>(undefined)
@@ -57,6 +57,19 @@ function ShareButton({ recipeId, title }: { recipeId: string; title: string }) {
     }
     window.clearTimeout(t.current)
     t.current = window.setTimeout(() => setState('idle'), 2200)
+  }
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={share}
+        aria-live="polite"
+        aria-label={state === 'copied' ? tr('Đã chép liên kết!', 'Link copied!') : tr('Chia sẻ', 'Share')}
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-black/25 backdrop-blur"
+      >
+        {state === 'copied' ? <Check size={18} strokeWidth={2.4} className="animate-pop" /> : <Share2 size={18} strokeWidth={2} />}
+      </button>
+    )
   }
   return (
     <button
@@ -163,66 +176,66 @@ export function RecipeScreen({ recipe, servings, onServings, rating, onRate, sav
 
   return (
     <div className="space-y-5 px-5 pt-2 pb-8">
-      <div className="relative aspect-[16/12.5] overflow-hidden rounded-[28px] shadow-[0_18px_40px_-20px_rgba(25,26,24,0.45)]">
+      <div className="relative -mx-5 -mt-2 aspect-[4/3.6] overflow-hidden rounded-b-[32px]">
         <img src={recipe.image} alt={displayTitle} className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-black/25" />
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3.5">
-          <button type="button" onClick={onBack} aria-label={t('Quay lại', 'Back')} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/85 backdrop-blur">
-            <ChevronLeft size={19} strokeWidth={1.8} />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/0 to-black/75" />
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 text-white">
+          <button type="button" onClick={onBack} aria-label={t('Quay lại', 'Back')} className="flex h-10 w-10 items-center justify-center rounded-full bg-black/25 backdrop-blur">
+            <ChevronLeft size={22} strokeWidth={2} />
           </button>
-          {recipe.source === 'web' && (
-            <a
-              href={recipe.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-[12px] font-medium text-info shadow-[0_4px_12px_rgba(0,0,0,0.18)] transition-colors hover:bg-info-wash"
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onToggleSave}
+              aria-pressed={saved}
+              aria-label={saved ? t('Bỏ lưu món', 'Unsave') : t('Lưu món', 'Save')}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-black/25 backdrop-blur"
             >
-              <Globe size={13} strokeWidth={2} /> {t('AI tìm trên web', 'AI web recipe')} <ExternalLink size={12} strokeWidth={2} />
-            </a>
-          )}
+              <Bookmark size={18} strokeWidth={2} className={cn(saved && 'animate-pop fill-white')} />
+            </button>
+            <ShareButton recipeId={recipe.id} title={displayTitle} compact />
+          </div>
         </div>
         <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-          <div className="flex flex-wrap gap-1.5">
-            {recipe.tags.map((tag) => (
-              <span key={tag} className="rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium ring-1 ring-white/25 backdrop-blur-md">
-                {tag}
-              </span>
-            ))}
-          </div>
-          <h1 className="mt-2.5 text-[27px] leading-[1.14] font-semibold tracking-[-0.03em]">{displayTitle}</h1>
-          <div className="mt-1.5 flex items-center gap-2 text-[13px] text-white/85">
-            <Stars value={recipe.avgRating} size={13} />
-            <span className="tabular">
-              {lang === 'en' ? recipe.avgRating.toString() : recipe.avgRating.toString().replace('.', ',')} · {recipe.ratingCount.toLocaleString('vi-VN')} {t('lượt chấm', 'ratings')}
-            </span>
+          <h1 className="text-[30px] leading-[1.08] font-bold tracking-[-0.03em]">{displayTitle}</h1>
+          <div className="mt-2 flex items-center gap-2 text-[13px] text-white/85">
+            {recipe.ratingCount > 0 ? (
+              <>
+                <Stars value={recipe.avgRating} size={13} />
+                <span className="tabular">
+                  {lang === 'en' ? recipe.avgRating.toString() : recipe.avgRating.toString().replace('.', ',')} · {recipe.ratingCount.toLocaleString('vi-VN')} {t('lượt chấm', recipe.ratingCount === 1 ? 'rating' : 'ratings')}
+                </span>
+              </>
+            ) : (
+              <span>{t('Chưa có lượt chấm', 'No ratings yet')}</span>
+            )}
+            {recipe.source === 'web' && (
+              <a href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline">
+                <Globe size={13} strokeWidth={2} /> {t('Nguồn web', 'Web source')} <ExternalLink size={11} strokeWidth={2} />
+              </a>
+            )}
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
-        <button
-          type="button"
-          onClick={onToggleSave}
-          aria-pressed={saved}
-          className={cn(
-            'inline-flex h-12 items-center justify-center gap-2 rounded-full text-[15px] font-medium transition-all active:scale-[0.97]',
-            saved ? 'bg-ink text-white' : 'bg-white text-ink shadow-card',
-          )}
-        >
-          <Bookmark size={17} strokeWidth={1.8} className={cn(saved && 'animate-pop fill-white')} />
-          {saved ? t('Đã lưu món', 'Saved') : t('Lưu món', 'Save')}
-        </button>
-        <ShareButton recipeId={recipe.id} title={displayTitle} />
-      </div>
+      {recipe.tags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {recipe.tags.map((tag) => (
+            <span key={tag} className="rounded-[8px] bg-brand px-2.5 py-1 text-[12px] font-medium text-white">
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
 
-      <Card padding="none" className="grid grid-cols-3 divide-x divide-ink/[0.06]">
-        <div className={cn('flex flex-col items-center px-2 py-3.5', focusCls(focus, 'servings'))}>
-          <span className="text-[11px] text-muted">{t('Khẩu phần', 'Servings')}</span>
-          <div className="mt-1.5 flex items-center gap-1.5">
-            <button type="button" aria-label={t('Giảm khẩu phần', 'Decrease servings')} onClick={() => onServings(Math.max(1, servings - 1))} className="flex h-7 w-7 items-center justify-center rounded-full bg-cream">
-              <Minus size={13} strokeWidth={2} />
+      <div className="grid grid-cols-2 gap-4">
+        <div className={focusCls(focus, 'servings')}>
+          <p className="text-[15px] font-semibold">{t('Khẩu phần', 'Servings')}</p>
+          <div className="mt-2 flex items-center gap-2.5">
+            <button type="button" aria-label={t('Giảm khẩu phần', 'Decrease servings')} onClick={() => onServings(Math.max(1, servings - 1))} className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-cream-deep">
+              <Minus size={14} strokeWidth={2.2} />
             </button>
-            <span key={servings} className="tabular animate-pop w-5 text-center text-[19px] font-semibold">
+            <span key={servings} className="tabular animate-pop w-5 text-center text-[17px] font-semibold">
               {servings}
             </span>
             <button
@@ -230,55 +243,41 @@ export function RecipeScreen({ recipe, servings, onServings, rating, onRate, sav
               aria-label={t('Tăng khẩu phần', 'Increase servings')}
               onClick={() => onServings(Math.min(20, servings + 1))}
               data-guide="servings-plus"
-              className={cn('flex h-7 w-7 items-center justify-center rounded-full bg-ink text-white', focusCls(focus, 'servings-plus'))}
+              className={cn('flex h-8 w-8 items-center justify-center rounded-[10px] bg-brand text-white', focusCls(focus, 'servings-plus'))}
             >
-              <Plus size={13} strokeWidth={2} />
+              <Plus size={14} strokeWidth={2.2} />
             </button>
           </div>
         </div>
-        <div className="flex flex-col items-center px-2 py-3.5">
-          <span className="inline-flex items-center gap-1 text-[11px] text-muted">
-            <Clock size={11} strokeWidth={2} /> {t('Thời gian', 'Cook time')}
-          </span>
-          <span className="tabular mt-1.5 text-[19px] font-semibold">{recipe.cookMinutes}</span>
-          <span className="text-[11px] text-muted">{t('phút', 'min')}</span>
+        <div>
+          <p className="text-[15px] font-semibold">{t('Thời gian nấu', 'Cooking time')}</p>
+          <p className="mt-3 inline-flex items-center gap-1.5 text-[14px] text-muted">
+            <Clock size={14} strokeWidth={2} /> {recipe.cookMinutes} {t('phút', 'min')}
+          </p>
         </div>
-        <div className="flex flex-col items-center px-2 py-3.5">
-          <span className="inline-flex items-center gap-1 text-[11px] text-muted">
-            <Flame size={11} strokeWidth={2} /> {t('Năng lượng', 'Energy')}
-          </span>
-          <span className="tabular mt-1.5 text-[19px] font-semibold">{recipe.kcalPerServing}</span>
-          <span className="text-[11px] text-muted">{t('kcal / phần', 'kcal / serving')}</span>
-        </div>
-      </Card>
+      </div>
 
-      <Card>
-        <div className="flex items-baseline justify-between">
-          <p className="text-[15px] font-semibold tracking-[-0.01em]">{t('Dinh dưỡng mỗi phần', 'Nutrition per serving')}</p>
-          <span className="tabular text-[13px] text-muted">{recipe.kcalPerServing} kcal</span>
-        </div>
-        <div className="mt-3 flex h-2.5 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="Macros">
-          {MACROS.map((m, i) => (
-            <span key={m.key} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(macroKcal[i] / macroSum) * 100}%`, background: m.color }} />
-          ))}
-        </div>
-        <div className="mt-3 grid grid-cols-3 gap-2">
-          {MACROS.map((m, i) => (
-            <div key={m.key}>
-              <span className="flex items-center gap-1.5 text-[12px] text-muted">
-                <span className="h-2 w-2 rounded-full" style={{ background: m.color }} />
-                {lang === 'en' ? m.labelEn : m.label}
-              </span>
-              <span className="tabular text-[16px] font-semibold">
-                {recipe[m.key]}g <span className="text-[12px] font-normal text-muted">{Math.round((macroKcal[i] / macroSum) * 100)}%</span>
-              </span>
+      <div>
+        <p className="text-[17px] font-bold tracking-[-0.01em]">{t('Dinh dưỡng mỗi phần', 'Nutrition per serving')}</p>
+        <div className="mt-3 grid grid-cols-4 gap-2">
+          {[
+            { k: 'CAL', v: String(recipe.kcalPerServing), p: 1 },
+            ...MACROS.map((m, i) => ({ k: lang === 'en' ? m.labelEn.toUpperCase() : m.label.toUpperCase(), v: `${recipe[m.key]}g`, p: macroKcal[i] / macroSum })),
+          ].map((x) => (
+            <div key={x.k} className="relative mx-auto flex aspect-square w-full max-w-[76px] flex-col items-center justify-center">
+              <svg viewBox="0 0 36 36" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
+                <circle cx="18" cy="18" r="16" fill="none" stroke="var(--color-brand-wash)" strokeWidth="2.6" />
+                <circle cx="18" cy="18" r="16" fill="none" stroke="var(--color-brand)" strokeWidth="2.6" strokeLinecap="round" strokeDasharray={`${Math.max(0.06, x.p) * 100.5} 100.5`} />
+              </svg>
+              <span className="text-[9px] font-semibold tracking-[0.08em] text-muted">{x.k}</span>
+              <span className="tabular text-[15px] leading-tight font-bold text-brand-dark">{x.v}</span>
             </div>
           ))}
         </div>
-      </Card>
+      </div>
 
       <div>
-        <div className="flex rounded-full bg-[#F2ECE2] p-1" role="tablist" aria-label={t('Nội dung công thức', 'Recipe tabs')}>
+        <div className="flex border-b border-ink/[0.08]" role="tablist" aria-label={t('Nội dung công thức', 'Recipe tabs')}>
           {(
             [
               ['ingredients', t(`Nguyên liệu (${recipe.ingredients.length})`, `Ingredients (${recipe.ingredients.length})`)],
@@ -292,8 +291,8 @@ export function RecipeScreen({ recipe, servings, onServings, rating, onRate, sav
               aria-selected={tab === id}
               onClick={() => setTab(id)}
               className={cn(
-                'h-10 flex-1 rounded-full text-[14px] font-medium transition-all duration-300',
-                tab === id ? 'bg-white text-ink shadow-[0_1px_4px_rgba(25,26,24,0.12)]' : 'text-muted hover:text-ink',
+                '-mb-px h-11 flex-1 border-b-2 text-[14px] font-semibold transition-all duration-300',
+                tab === id ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-ink',
               )}
             >
               {label}
@@ -307,7 +306,7 @@ export function RecipeScreen({ recipe, servings, onServings, rating, onRate, sav
               <span className="text-muted">
                 {scaled ? (
                   <>
-                    {t('Định lượng cho', 'Scaled for')} <span className="font-medium text-terra">{servings} {t('người', 'servings')}</span> · ×{formatAmount(factor)}
+                    {t('Định lượng cho', 'Scaled for')} <span className="font-medium text-ink">{servings} {t('người', 'servings')}</span> · ×{formatAmount(factor)}
                   </>
                 ) : (
                   `${t('Định lượng cho', 'Quantities for')} ${servings} ${t('người', 'servings')}`
@@ -335,14 +334,14 @@ export function RecipeScreen({ recipe, servings, onServings, rating, onRate, sav
                           onClick={() => setChecked(on ? checked.filter((x) => x !== ing.name) : [...checked, ing.name])}
                           className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
                         >
-                          <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all', on ? 'border-herb bg-herb text-white' : 'border-ink/15')}>
+                          <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all', on ? 'border-lime-deep bg-lime-deep text-ink' : 'border-ink/15')}>
                             {on && <Check size={13} strokeWidth={2.8} className="animate-pop" />}
                           </span>
                           <span
                             key={`${ing.name}-${servings}`}
-                            className={cn('tabular w-[88px] shrink-0 text-[15px] font-semibold text-terra transition-opacity', scaled && 'animate-fade-in', on && 'line-through opacity-45')}
+                            className={cn('tabular w-[88px] shrink-0 text-[15px] font-semibold text-ink transition-opacity', scaled && 'animate-fade-in', on && 'line-through opacity-45')}
                           >
-                            {formatAmount(ing.amount * factor)} <span className="font-normal text-terra/70">{unitDisplay}</span>
+                            {formatAmount(ing.amount * factor)} <span className="font-normal text-muted">{unitDisplay}</span>
                           </span>
                           <span className={cn('flex-1 text-[15px] font-medium text-ink transition-opacity', on && 'line-through opacity-45')}>
                             {ingDisplay}

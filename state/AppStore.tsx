@@ -6,10 +6,12 @@ import { isValidUuid } from '@/lib/ai/uuid'
 import { FEEDBACK_REASONS, cartItems, defaultProfile, defaultTaste, defaultWallet, findRecipe, recipeById, storeTotal, stores } from '@/data/mock'
 import { buildDemoPlan, generatePlan, portionsOf, swapMeal } from '@/lib/planner'
 import { defaultDraft, draftFromProfile, profileFromDraft, type OnboardingDraft } from '@/lib/draft'
+import { todayIso } from '@/lib/cookDates'
+import { currentMondayIso, currentVnIsoWeekKey, isPlanCycleFinished, todayDayIndex } from '@/lib/calendar'
 import { savoryApi } from '@/lib/api/client'
 import { fromApiCarts, fromApiOrder, fromApiProfile, fromApiRecipe, fromApiWallet, fromApiWeeklyPlan, toApiProfile } from '@/lib/api/mappers'
 import { registerApiRecipes } from '@/lib/api/recipeRegistry'
-import type { ApiPlanMeal, ApiSessionUser, ApiWeeklyPlan } from '@/lib/api/contracts'
+import type { ApiPlanMeal, ApiSessionUser, ApiWeeklyPlan, PlanStepId } from '@/lib/api/contracts'
 import { useLang } from './LanguageContext'
 
 const USE_API = process.env.NEXT_PUBLIC_USE_API !== 'false'
@@ -21,11 +23,54 @@ const SLOT_TO_API: Record<MealSlot, ApiPlanMeal['meal']> = {
 }
 
 let sessionAuthInFlight: Promise<void> | null = null
+
+/** Thứ tự các giai đoạn tạo thực đơn — khớp với server (POST /api/plan/generate, NDJSON). */
+export const GEN_STEPS: PlanStepId[] = ['guard', 'retrieve', 'ai', 'budget', 'save']
+export interface GenStep {
+  status: 'idle' | 'active' | 'done'
+  /** ms tính từ lúc server nhận yêu cầu */
+  startMs?: number
+  endMs?: number
+  /** Date.now() lúc trình duyệt nhận tin "bắt đầu" / "xong" — số giây hiển thị khớp với đồng hồ trên màn */
+  startAt?: number
+  endAt?: number
+}
+/** Tiến độ tạo thực đơn theo thời gian thực, để màn chờ hiển thị đúng như server đang chạy. */
+export interface GenProgress {
+  /** Date.now() lúc gửi yêu cầu (đồng hồ chạy từ đây) */
+  startedAt: number
+  /** Date.now() lúc có kết quả; null khi còn đang chạy */
+  finishedAt: number | null
+  steps: Record<PlanStepId, GenStep>
+}
+const freshGen = (): GenProgress => ({
+  startedAt: Date.now(),
+  finishedAt: null,
+  steps: Object.fromEntries(GEN_STEPS.map((k) => [k, { status: 'idle' }])) as Record<PlanStepId, GenStep>,
+})
+/** Một tuần đã lên thực đơn, để hiện trên lịch tháng. */
+export interface HistoryWeek {
+  id: string
+  /** Thứ Hai của tuần, YYYY-MM-DD */
+  weekStart: string
+  active: boolean
+  plan: WeeklyPlan
+  api?: ApiWeeklyPlan
+}
+
+/** Giữ màn "đã xong" một nhịp để người dùng thấy bước cuối tối đi trước khi vào thực đơn. */
+const GEN_DONE_HOLD_MS = 900
 /**
  * Chỉ được tự đăng nhập tài khoản demo phía server khi người dùng đang mở tài khoản demo.
  * Tài khoản thật (đăng ký / Google) mất phiên thì KHÔNG được rơi về demo, kẻo dữ liệu bị lẫn.
  */
 let demoFallback = true
+/**
+ * Tăng mỗi lần người dùng tự đăng nhập / đăng ký / đăng xuất. Lệnh kiểm tra phiên lúc tải trang
+ * (`/api/auth/me`) có thể về muộn vài giây khi server vừa khởi động; nếu trong lúc đó người dùng đã
+ * đăng nhập thì kết quả cũ phải bị bỏ qua, kẻo đá người dùng ra màn đăng nhập.
+ */
+let authEpoch = 0
 function ensureBackendSession(): Promise<void> {
   if (!USE_API) return Promise.resolve()
   if (sessionAuthInFlight) return sessionAuthInFlight
@@ -113,7 +158,16 @@ interface AppState {
   planStatus: PlanStatus
   planError: string
   regenerate: () => void
-  finishGeneration: () => void
+  /** Bắt đầu gọi AI ngay khi màn chờ hiện (không còn chạy hoạt ảnh giả trước). */
+  startGeneration: () => void
+  genProgress: GenProgress | null
+  /** Các tuần đã lên thực đơn (mới nhất trước); null = chưa tải */
+  planHistory: HistoryWeek[] | null
+  loadPlanHistory: () => Promise<void>
+  /** Tải chi tiết món (ảnh, đạm, tinh bột) của một tuần cũ trước khi xem ngày */
+  loadWeekRecipes: (weekId: string) => Promise<void>
+  /** Đổi lần lượt mọi bữa của một ngày trong tuần đang dùng; trả số bữa đã đổi */
+  swapDay: (day: number) => Promise<number>
   swap: (mealId: string) => boolean | Promise<boolean>
   selectedDay: number
   setSelectedDay: (d: number) => void
@@ -166,12 +220,7 @@ const emptyTaste: TasteProfile = { ratings: {}, tagAffinity: {}, traits: [], fee
 const emptyWallet: Wallet = { savingsBalance: 0, goalName: '', goalAmount: 0, streakWeeks: 0, transactions: [] }
 
 function currentIsoWeekKey(now = new Date()): string {
-  const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
-  const dayNum = d.getUTCDay() || 7
-  d.setUTCDate(d.getUTCDate() + 4 - dayNum)
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
-  const weekNo = Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7)
-  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`
+  return currentVnIsoWeekKey(now)
 }
 
 interface Persisted {
@@ -193,20 +242,21 @@ function load(): Persisted {
 /** Fill fields added in later versions & auto-rollover weekly state when a new calendar week starts. */
 const normalize = (a: Partial<Account> & Pick<Account, 'email'>): Account => {
   const thisWeek = currentIsoWeekKey()
-  const rolledOver = Boolean(a.weekKey && a.weekKey !== thisWeek)
+  const isDemo = a.email === DEMO_EMAIL
+  // Auto-reset when Monday arrives OR when today has passed the user's last selected cooking day (real accounts)
+  const cycleEnded = !isDemo && isPlanCycleFinished(a.plan, a.weekKey)
   return {
     password: '',
     name: a.email.split('@')[0],
     profile: null,
     plan: null,
     saved: [],
-    wallet: a.email === DEMO_EMAIL ? defaultWallet : { ...emptyWallet },
+    wallet: isDemo ? defaultWallet : { ...emptyWallet },
     weekTransferred: false,
     order: null,
     ...a,
     weekKey: thisWeek,
-    // If real calendar week rolled over to a new Monday, reset weekly cycle while keeping savings & taste!
-    ...(rolledOver ? { plan: null, order: null, weekTransferred: false } : {}),
+    ...(cycleEnded ? { plan: null, order: null, weekTransferred: false } : {}),
     taste: { ...emptyTaste, ...a.taste },
   }
 }
@@ -224,7 +274,18 @@ const demoAccount = (): Account =>
     taste: defaultTaste,
   })
 
-const firstCookDay = (p: Profile | null) => (p && p.cookDays.length ? Math.min(...p.cookDays) : 0)
+const firstCookDay = (p: Profile | null) => {
+  // Ngày nấu tự chọn: mở sẵn ngày nấu gần nhất từ hôm nay (chỉ số theo thứ tự ngày nấu).
+  if (p?.cookDates?.length) {
+    const t = todayIso()
+    const i = p.cookDates.findIndex((d) => d >= t)
+    return i >= 0 ? i : 0
+  }
+  if (!p || !p.cookDays.length) return todayDayIndex()
+  const today = todayDayIndex()
+  const upcoming = p.cookDays.filter((d) => d >= today).sort((a, b) => a - b)
+  return upcoming.length > 0 ? upcoming[0] : Math.min(...p.cookDays)
+}
 const randomCode = () => 'SV' + Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('')
 
 const Ctx = createContext<AppState | null>(null)
@@ -252,6 +313,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [onboardingStep, setOnboardingStep] = useState(0)
   const [planStatus, setPlanStatus] = useState<PlanStatus>('idle')
   const [planError, setPlanError] = useState('')
+  const [genProgress, setGenProgress] = useState<GenProgress | null>(null)
+  const genRunRef = useRef(0)
+  const genActiveRef = useRef(false)
+  const [planHistory, setPlanHistory] = useState<HistoryWeek[] | null>(null)
   const [selectedDay, setSelectedDay] = useState(() => firstCookDay(profile))
   const [servings, setServingsMap] = useState<Record<string, number>>({})
   const [selectedStore, setSelectedStore] = useState<StoreId>('coop')
@@ -386,6 +451,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   }, [plan, planMealSig, realCartData?.planKey])
 
   const enterSession = (acc: Account) => {
+    authEpoch++
     demoFallback = acc.email === DEMO_EMAIL
     syncedSessionRef.current = null
     setStore((s) => ({ accounts: { ...s.accounts, [acc.email]: acc }, sessionEmail: acc.email }))
@@ -415,10 +481,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hydrated || !USE_API) return
     let alive = true
+    const epoch = authEpoch
     void savoryApi
       .me()
       .then(async ({ user }) => {
-        if (!alive) return
+        // Người dùng đã tự đăng nhập/đăng xuất trong lúc chờ: kết quả này đã cũ.
+        if (!alive || epoch !== authEpoch) return
         const local = storeRef.current.sessionEmail
         if (user && !user.is_demo) {
           if (local !== user.email.toLowerCase()) await enterRealUser(user)
@@ -446,6 +514,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     enterSession(store.accounts[DEMO_EMAIL] ? normalize(store.accounts[DEMO_EMAIL]) : demoAccount())
   }
   const logout = () => {
+    authEpoch++
     demoFallback = false
     if (USE_API) void savoryApi.logout().catch(() => {})
     syncedSessionRef.current = null
@@ -545,11 +614,14 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     },
     loginDemo,
     ensureDemo: () => {
-      if (!profile) loginDemo()
+      // Chỉ mở tài khoản demo khi chưa đăng nhập. Tài khoản thật chưa có hồ sơ (vừa đăng ký Gmail/Google)
+      // bấm các nút nhảy bước trên máy tính thì vẫn giữ tài khoản của họ, không bị đổi sang demo.
+      if (!account) loginDemo()
     },
     logout,
     deleteAccount: () => {
       // Xoá dữ liệu lưu trên máy này và đăng xuất (tài khoản Supabase vẫn giữ để đăng nhập lại).
+      authEpoch++
       demoFallback = false
       if (USE_API) void savoryApi.logout().catch(() => {})
       syncedSessionRef.current = null
@@ -602,47 +674,137 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       setPlanError('')
       setPlanStatus('loading')
     },
-    finishGeneration: () => {
+    startGeneration: () => {
       if (!profile) return setPlanStatus('idle')
+      // StrictMode / hiện lại màn chờ: mỗi lần chỉ một yêu cầu đang chạy.
+      if (genActiveRef.current) return
+      genActiveRef.current = true
+      const run = ++genRunRef.current
+      const live = () => genRunRef.current === run
+      const t0 = Date.now()
+      // Bước đầu (đọc hồ sơ) sáng ngay khi gửi yêu cầu — app đang lưu hồ sơ lên server trước khi AI chạy.
+      const init = freshGen()
+      setGenProgress({ ...init, startedAt: t0, steps: { ...init.steps, guard: { status: 'active', startAt: t0 } } })
+      const onStep = (e: { step: PlanStepId; status: 'start' | 'done'; ms: number }) => {
+        if (!live()) return
+        setGenProgress((g) =>
+          g && {
+            ...g,
+            steps: {
+              ...g.steps,
+              [e.step]:
+                e.status === 'start'
+                  ? { status: 'active', startMs: e.ms, startAt: g.steps[e.step].startAt ?? Date.now() }
+                  : { ...g.steps[e.step], status: 'done', endMs: e.ms, endAt: Date.now() },
+            },
+          },
+        )
+      }
+      const finish = (nextPlan: WeeklyPlan) => {
+        genActiveRef.current = false
+        if (!live()) return
+        setGenProgress((g) =>
+          g && {
+            ...g,
+            finishedAt: Date.now(),
+            steps: Object.fromEntries(GEN_STEPS.map((k) => [k, { ...g.steps[k], status: 'done', endAt: g.steps[k].endAt ?? Date.now() }])) as Record<PlanStepId, GenStep>,
+          },
+        )
+        window.setTimeout(() => {
+          if (!live()) return
+          patchAccount({ plan: nextPlan })
+          setSelectedDay(firstCookDay(profile))
+          setPlanStatus('idle')
+          setGenProgress(null)
+        }, GEN_DONE_HOLD_MS)
+      }
+      const fail = (msg: string) => {
+        genActiveRef.current = false
+        if (!live()) return
+        setGenProgress(null)
+        setPlanError(msg)
+        setPlanStatus('error')
+      }
+      /** Không có API / API lỗi: tự lên thực đơn trên máy, vẫn báo từng bước với thời gian thật đo được. */
+      const localPlan = () => {
+        const ms = () => Date.now() - t0
+        for (const k of GEN_STEPS.slice(0, 2)) {
+          onStep({ step: k, status: 'start', ms: ms() })
+          onStep({ step: k, status: 'done', ms: ms() })
+        }
+        onStep({ step: 'ai', status: 'start', ms: ms() })
+        const p = generatePlan(profile, taste.ratings)
+        onStep({ step: 'ai', status: 'done', ms: ms() })
+        return p
+      }
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        setPlanError('Không kết nối được tới Savory AI. Kiểm tra kết nối mạng rồi thử lại nhé.')
-        return setPlanStatus('error')
+        return fail('Không kết nối được tới Savory AI. Kiểm tra kết nối mạng rồi thử lại nhé.')
       }
       if (USE_API) {
         const apiProfile = toApiProfile(profile)
         void ensureBackendSession()
           .then(() => savoryApi.saveProfile(apiProfile))
-          .then(() => savoryApi.generatePlan({ budget_vnd: profile.weeklyBudget, profile: apiProfile, locale: lang }))
+          .then(() =>
+            savoryApi.generatePlanStream(
+              { budget_vnd: profile.weeklyBudget, profile: apiProfile, locale: lang, ...(profile.cookDates?.length ? { cook_dates: profile.cookDates } : {}) },
+              onStep,
+            ),
+          )
           .then(async (apiPlan) => {
             // Món thật trong DB (id UUID) chưa có trong 12 món mẫu: lấy chi tiết để các màn hiển thị đúng.
             await loadPlanRecipes(apiPlan)
-            return apiPlan
-          })
-          .then((apiPlan) => {
-            patchAccount({ plan: fromApiWeeklyPlan(apiPlan, portionsOf(profile)) })
-            setSelectedDay(firstCookDay(profile))
-            setPlanStatus('idle')
+            finish(fromApiWeeklyPlan(apiPlan, portionsOf(profile)))
           })
           .catch(() => {
             try {
-              patchAccount({ plan: generatePlan(profile, taste.ratings) })
-              setSelectedDay(firstCookDay(profile))
-              setPlanStatus('idle')
+              finish(localPlan())
             } catch {
-              setPlanError('Savory AI gặp sự cố khi lên thực đơn. Vui lòng thử lại sau ít phút.')
-              setPlanStatus('error')
+              fail('Savory AI gặp sự cố khi lên thực đơn. Vui lòng thử lại sau ít phút.')
             }
           })
         return
       }
       try {
-        patchAccount({ plan: generatePlan(profile, taste.ratings) })
-        setSelectedDay(firstCookDay(profile))
-        setPlanStatus('idle')
+        finish(localPlan())
       } catch {
-        setPlanError('Savory AI gặp sự cố khi lên thực đơn. Vui lòng thử lại sau ít phút.')
-        setPlanStatus('error')
+        fail('Savory AI gặp sự cố khi lên thực đơn. Vui lòng thử lại sau ít phút.')
       }
+    },
+    genProgress,
+    planHistory,
+    loadPlanHistory: async () => {
+      const local = (): HistoryWeek[] => (plan ? [{ id: plan.id, weekStart: currentMondayIso(), active: true, plan }] : [])
+      if (!USE_API) return setPlanHistory(local())
+      try {
+        await ensureBackendSession()
+        const rows = await savoryApi.getPlanHistory()
+        const weeks = rows.map((r) => ({
+          id: r.plan_id,
+          weekStart: r.week_start,
+          active: r.status === 'active',
+          plan: fromApiWeeklyPlan(r, profile ? portionsOf(profile) : 2),
+          api: r as ApiWeeklyPlan,
+        }))
+        setPlanHistory(weeks.length ? weeks : local())
+      } catch {
+        setPlanHistory(local())
+      }
+    },
+    loadWeekRecipes: async (weekId) => {
+      const w = planHistory?.find((x) => x.id === weekId)
+      if (!w?.api) return
+      await loadPlanRecipes(w.api)
+      // Báo các màn vẽ lại sau khi kho món có thêm chi tiết.
+      setPlanHistory((h) => (h ? [...h] : h))
+    },
+    swapDay: async (day) => {
+      if (!plan) return 0
+      let n = 0
+      for (const m of plan.meals.filter((x) => x.day === day)) {
+        // eslint-disable-next-line no-await-in-loop
+        if (await value.swap(m.id)) n++
+      }
+      return n
     },
     swap: async (mealId) => {
       if (!plan || !profile) return false

@@ -106,7 +106,7 @@ export const recipes: Recipe[] = [
     diets: ['binh_thuong', 'giau_dam', 'low_carb', 'keto', 'eat_clean'],
     pantryUses: ['Hành tỏi', 'Nước mắm'],
     avgRating: 4.8,
-    ratingCount: 1284,
+    ratingCount: 0,
     source: 'catalog',
     sourceName: 'Món Ngon Mỗi Ngày',
     sourceUrl: 'https://monngonmoingay.com/?s=g%C3%A0+chi%C3%AAn+s%E1%BA%A3',
@@ -147,7 +147,7 @@ export const recipes: Recipe[] = [
     diets: ['binh_thuong'],
     pantryUses: ['Trứng gà', 'Thịt heo', 'Nước mắm'],
     avgRating: 4.9,
-    ratingCount: 2210,
+    ratingCount: 0,
     source: 'catalog',
     sourceName: 'Món Ngon Mỗi Ngày',
     sourceUrl: 'https://monngonmoingay.com/?s=th%E1%BB%8Bt+kho+tr%E1%BB%A9ng',
@@ -187,7 +187,7 @@ export const recipes: Recipe[] = [
     diets: ['binh_thuong', 'giau_dam'],
     pantryUses: [],
     avgRating: 4.7,
-    ratingCount: 960,
+    ratingCount: 0,
     source: 'catalog',
     sourceName: 'Vào Bếp — Điện máy XANH',
     sourceUrl: 'https://www.dienmayxanh.com/vao-bep',
@@ -227,7 +227,7 @@ export const recipes: Recipe[] = [
     diets: ['binh_thuong', 'an_chay', 'thuan_chay', 'it_duong', 'eat_clean'],
     pantryUses: ['Đậu hũ', 'Cà chua', 'Hành tỏi'],
     avgRating: 4.6,
-    ratingCount: 740,
+    ratingCount: 0,
     source: 'catalog',
     sourceName: 'Cookpad Việt Nam',
     sourceUrl: 'https://cookpad.com/vn/tim-kiem/%C4%91%E1%BA%ADu%20s%E1%BB%91t%20c%C3%A0%20chua',
@@ -265,7 +265,7 @@ export const recipes: Recipe[] = [
     diets: ['binh_thuong', 'giau_dam', 'low_carb'],
     pantryUses: ['Nước mắm', 'Tiêu'],
     avgRating: 4.8,
-    ratingCount: 1530,
+    ratingCount: 0,
     source: 'catalog',
     sourceName: 'Vào Bếp — Điện máy XANH',
     sourceUrl: 'https://www.dienmayxanh.com/vao-bep',
@@ -303,7 +303,7 @@ export const recipes: Recipe[] = [
     diets: ['binh_thuong', 'eat_clean', 'dia_trung_hai', 'it_duong'],
     pantryUses: ['Cà chua'],
     avgRating: 4.7,
-    ratingCount: 880,
+    ratingCount: 0,
     source: 'catalog',
     sourceName: 'Món Ngon Mỗi Ngày',
     sourceUrl: 'https://monngonmoingay.com/?s=canh+chua+c%C3%A1',
@@ -342,7 +342,7 @@ export const recipes: Recipe[] = [
     diets: ['binh_thuong', 'low_carb'],
     pantryUses: ['Trứng gà', 'Thịt heo', 'Hành tỏi'],
     avgRating: 4.6,
-    ratingCount: 1102,
+    ratingCount: 0,
     source: 'catalog',
     sourceName: 'Cookpad Việt Nam',
     sourceUrl: 'https://cookpad.com/vn/tim-kiem/tr%E1%BB%A9ng%20chi%C3%AAn%20th%E1%BB%8Bt',
@@ -380,7 +380,7 @@ export const recipes: Recipe[] = [
     diets: ['binh_thuong', 'an_chay', 'giau_dam'],
     pantryUses: ['Trứng gà'],
     avgRating: 4.7,
-    ratingCount: 1910,
+    ratingCount: 0,
     source: 'web',
     sourceName: 'Cookpad Việt Nam',
     sourceUrl: 'https://cookpad.com/vn/tim-kiem/b%C3%A1nh%20m%C3%AC%20%E1%BB%91p%20la',
@@ -418,7 +418,7 @@ export const recipes: Recipe[] = [
     diets: ['binh_thuong', 'an_chay', 'eat_clean', 'it_duong', 'dia_trung_hai'],
     pantryUses: ['Sữa tươi'],
     avgRating: 4.5,
-    ratingCount: 620,
+    ratingCount: 0,
     source: 'web',
     sourceName: 'Vào Bếp — Điện máy XANH',
     sourceUrl: 'https://www.dienmayxanh.com/vao-bep',
@@ -457,7 +457,7 @@ export const recipes: Recipe[] = [
     diets: ['binh_thuong', 'giau_dam'],
     pantryUses: ['Mì Ý', 'Cà chua', 'Hành tỏi'],
     avgRating: 4.6,
-    ratingCount: 1340,
+    ratingCount: 0,
     source: 'web',
     sourceName: 'Cookpad Việt Nam',
     sourceUrl: 'https://cookpad.com/vn/tim-kiem/m%C3%AC%20%C3%BD%20b%C3%B2%20b%E1%BA%B1m',
@@ -496,7 +496,7 @@ export const recipes: Recipe[] = [
     diets: ['eat_clean', 'giau_dam', 'keto', 'low_carb', 'dia_trung_hai', 'it_duong', 'binh_thuong'],
     pantryUses: ['Ức gà', 'Cà chua', 'Dầu ăn'],
     avgRating: 4.5,
-    ratingCount: 870,
+    ratingCount: 0,
     source: 'web',
     sourceName: 'Món Ngon Mỗi Ngày',
     sourceUrl: 'https://monngonmoingay.com/?s=salad+%E1%BB%A9c+g%C3%A0',
@@ -535,7 +535,7 @@ export const recipes: Recipe[] = [
     diets: ['binh_thuong'],
     pantryUses: ['Gạo', 'Trứng gà'],
     avgRating: 4.6,
-    ratingCount: 690,
+    ratingCount: 0,
     source: 'web',
     sourceName: 'Cookpad Việt Nam',
     sourceUrl: 'https://cookpad.com/vn/tim-kiem/c%C6%A1m%20tr%E1%BB%99n%20h%C3%A0n%20qu%E1%BB%91c',
@@ -565,45 +565,46 @@ export const stores: Store[] = [
 /** Live product search link at a store — lets users verify the real shelf price. */
 export const productUrl = (store: Store, item: Pick<CartItem, 'name'>) => store.searchUrl.replace('{q}', encodeURIComponent(item.name.toLowerCase()))
 
-// [id, name, qty, category, Co.op Online price (k), GO! price delta (k), recipes] — tuần mẫu: Co.op 486.000đ, GO! 547.000đ
+// [id, name, qty, category, GO! price (k), Co.op Online price delta (k), recipes] — tuần mẫu khớp tài khoản demo thật: GO! 486.500đ, Co.op 606.700đ
 const rawItems: Array<[string, string, string, string, number, number, string[]]> = [
-  ['i1', 'Đùi gà góc tư', '1 kg', 'Thịt & cá', 89, 12, ['ga-chien-sa']],
-  ['i2', 'Thịt ba chỉ', '500 g', 'Thịt & cá', 72, 9, ['thit-kho-trung']],
-  ['i3', 'Thịt bò thăn', '300 g', 'Thịt & cá', 78, 11, ['pho-bo']],
-  ['i4', 'Cá basa & cá lóc', '800 g', 'Thịt & cá', 54, 6, ['ca-kho-to', 'canh-chua-ca']],
-  ['i5', 'Trứng gà ta', '10 quả', 'Trứng & đậu', 32, 5, ['thit-kho-trung', 'trung-chien-rau']],
-  ['i6', 'Đậu phụ', '6 bìa', 'Trứng & đậu', 24, 3, ['dau-sot-ca']],
-  ['i7', 'Cà chua Đà Lạt', '1 kg', 'Rau củ', 28, 4, ['dau-sot-ca', 'canh-chua-ca']],
-  ['i8', 'Rau muống & rau thơm', '4 bó', 'Rau củ', 35, 3, ['trung-chien-rau']],
-  ['i9', 'Gạo ST25', '2 kg', 'Khô & gia vị', 54, 6, []],
-  ['i10', 'Sả, hành, tỏi', '1 túi', 'Khô & gia vị', 20, 2, ['ga-chien-sa']],
+  ['i1', 'Đùi gà góc tư', '1 kg', 'Thịt & cá', 89, 24, ['ga-chien-sa']],
+  ['i2', 'Thịt ba chỉ', '500 g', 'Thịt & cá', 72, 18, ['thit-kho-trung']],
+  ['i3', 'Thịt bò thăn', '300 g', 'Thịt & cá', 78, 22, ['pho-bo']],
+  ['i4', 'Cá basa & cá lóc', '800 g', 'Thịt & cá', 54, 12, ['ca-kho-to', 'canh-chua-ca']],
+  ['i5', 'Trứng gà ta', '10 quả', 'Trứng & đậu', 32, 6, ['thit-kho-trung', 'trung-chien-rau']],
+  ['i6', 'Đậu phụ', '6 bìa', 'Trứng & đậu', 24, 5, ['dau-sot-ca']],
+  ['i7', 'Cà chua Đà Lạt', '1 kg', 'Rau củ', 28, 7, ['dau-sot-ca', 'canh-chua-ca']],
+  ['i8', 'Rau muống & rau thơm', '4 bó', 'Rau củ', 35, 8, ['trung-chien-rau']],
+  ['i9', 'Gạo ST25', '2 kg', 'Khô & gia vị', 54, 12, []],
+  ['i10', 'Sả, hành, tỏi', '1 túi', 'Khô & gia vị', 20.5, 6.2, ['ga-chien-sa']],
 ]
 
-export const cartItems: CartItem[] = rawItems.map(([id, name, qty, category, base, goDelta, recipeIds]) => ({
+export const cartItems: CartItem[] = rawItems.map(([id, name, qty, category, base, coopDelta, recipeIds]) => ({
   id,
   name,
   quantityLabel: qty,
   category,
   recipeIds,
-  prices: { coop: base * 1000, go: (base + goDelta) * 1000 },
+  prices: { go: base * 1000, coop: Math.round((base + coopDelta) * 1000) },
 }))
 
-export const defaultCart: Cart = { items: cartItems, stores, selectedStore: 'coop' }
+export const defaultCart: Cart = { items: cartItems, stores, selectedStore: 'go' }
 
 export function storeTotal(items: CartItem[], store: StoreId, excluded: string[] = []) {
   return items.reduce((sum, it) => (excluded.includes(it.id) ? sum : sum + it.prices[store]), 0)
 }
 
 export const defaultWallet: Wallet = {
-  savingsBalance: 1250000,
+  savingsBalance: 420000,
   goalName: 'Quỹ du lịch Đà Lạt',
   goalAmount: 2000000,
-  streakWeeks: 6,
+  streakWeeks: 4,
   transactions: [
-    { id: 't1', label: 'Dư ngân sách tuần 11', date: '11/05', amount: 96000, kind: 'tiet_kiem' },
-    { id: 't2', label: 'Đi chợ Co.op Online', date: '05/05', amount: -504000, kind: 'di_cho' },
-    { id: 't3', label: 'Dư ngân sách tuần 10', date: '04/05', amount: 132000, kind: 'tiet_kiem' },
-    { id: 't4', label: 'Dư ngân sách tuần 9', date: '27/04', amount: 88000, kind: 'tiet_kiem' },
+    { id: 't1', label: 'Dư ngân sách tuần 23/11', date: '29/11', amount: 88000, kind: 'tiet_kiem' },
+    { id: 't2', label: 'Đi chợ GO!', date: '24/11', amount: -512000, kind: 'di_cho' },
+    { id: 't3', label: 'Dư ngân sách tuần 16/11', date: '22/11', amount: 132000, kind: 'tiet_kiem' },
+    { id: 't4', label: 'Dư ngân sách tuần 09/11', date: '15/11', amount: 96000, kind: 'tiet_kiem' },
+    { id: 't5', label: 'Dư ngân sách tuần 02/11', date: '08/11', amount: 104000, kind: 'tiet_kiem' },
   ],
 }
 

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { ArrowLeft, Clock } from 'lucide-react'
 import type { Recipe } from '@/lib/types'
 import { Badge, MoneyText } from '@/components/ui'
+import Link from 'next/link'
 import { Logo } from '@/components/Logo'
 import { useLang } from '@/state/LanguageContext'
 import { trRecipeTitle } from '@/lib/i18n/en'
@@ -36,20 +37,26 @@ export function AppHeader({
             onClick={onBack}
             aria-label={backLabel}
             title={backLabel}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white pr-3.5 pl-2.5 text-[13px] font-medium text-ink shadow-card transition-colors hover:bg-cream-deep"
+            className="inline-flex h-11 items-center gap-1.5 rounded-full bg-white pr-4 pl-3 text-[13px] font-medium text-ink transition-colors hover:bg-cream-deep"
           >
             <ArrowLeft size={15} strokeWidth={1.9} />
             <span>{backLabel}</span>
           </button>
         ) : (
-          <Logo className="h-[22px] sm:h-[24px]" />
+          <Link href="/workspace/plan" aria-label="Về Thực đơn">
+            <Logo className="h-[22px] sm:h-[24px]" />
+          </Link>
         )}
-        {onBack && <Logo className="h-[20px]" />}
+        {onBack && (
+          <Link href="/workspace/plan" aria-label="Về Thực đơn">
+            <Logo className="h-[20px]" />
+          </Link>
+        )}
       </div>
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
           {eyebrow && <p className="text-[13px] text-muted">{eyebrow}</p>}
-          <h1 className="mt-0.5 text-[28px] leading-[1.16] font-semibold tracking-[-0.03em]">{title}</h1>
+          <h1 className="mt-1 text-[28px] leading-[1.14] font-bold tracking-[-0.03em]">{title}</h1>
         </div>
         {right}
       </div>
@@ -60,7 +67,7 @@ export function AppHeader({
 export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between">
-      <h2 className="text-[17px] font-semibold tracking-[-0.02em]">{children}</h2>
+      <h2 className="text-[18px] font-bold tracking-[-0.02em]">{children}</h2>
       {aside}
     </div>
   )

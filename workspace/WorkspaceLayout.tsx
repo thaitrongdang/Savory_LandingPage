@@ -11,6 +11,9 @@ import { Logo } from '@/components/Logo'
 import { navigateWithPreload } from '@/components/effects/ReactBits'
 import { DEVICE_H, PhoneFrame } from './PhoneFrame'
 import { MobileHandoffCard } from './MobileHandoffCard'
+import { TabLoader } from './TabLoader'
+import { GuideProvider } from '@/components/guide/Guide'
+import { GoalPromptHost } from '@/components/guide/GoalPromptHost'
 import { useMediaQuery, useViewport } from './useMedia'
 
 type Mode = 'demo' | 'interactive'
@@ -46,7 +49,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
   const [replayNonce, setReplayNonce] = useState(0)
 
   const isDemo = pathname.startsWith('/workspace/demo')
-  const isStandaloneApp = process.env.NEXT_PUBLIC_DEPLOY_MODE === 'app'
+  const isStandaloneApp = false
 
   const setMode = (m: Mode) => {
     if (m === 'demo') {
@@ -60,6 +63,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
   return (
     <AppStoreProvider>
       <WorkspaceCtx.Provider value={{ setMode, replayNonce }}>
+        <GuideProvider>
         {/* 1. Full-Stage Desktop Auto-Demo Walkthrough */}
         {isDemo && wide ? (
           <div className="min-h-screen bg-cream">{children}</div>
@@ -88,14 +92,12 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
                     <Play size={13} className="fill-terra text-terra" /> {t('Xem Demo', 'Watch Demo')}
                   </button>
                 )}
-                {!isStandaloneApp && (
-                  <Link
-                    href="/"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-medium text-ink shadow-card transition-colors hover:bg-cream-deep"
-                  >
-                    <ArrowLeft size={14} strokeWidth={1.8} /> {t('Trang chủ', 'Home')}
-                  </Link>
-                )}
+                <Link
+                  href="/"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[13px] font-medium text-ink shadow-card transition-colors hover:bg-cream-deep"
+                >
+                  <ArrowLeft size={14} strokeWidth={1.8} /> {t('Trang chủ', 'Home')}
+                </Link>
               </div>
             </header>
 
@@ -118,6 +120,7 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
                   <div key={pathname} className="flex min-h-0 flex-1 flex-col animate-fade-up" style={{ animationDuration: '240ms' }}>
                     {children}
                   </div>
+                  <TabLoader />
                 </PhoneFrame>
               </div>
             </main>
@@ -128,8 +131,11 @@ export function WorkspaceLayout({ children }: { children: ReactNode }) {
             <div key={pathname} className="flex min-h-0 flex-1 flex-col animate-fade-up" style={{ animationDuration: '240ms' }}>
               {children}
             </div>
+            <TabLoader />
           </PhoneFrame>
         )}
+          <GoalPromptHost />
+        </GuideProvider>
       </WorkspaceCtx.Provider>
     </AppStoreProvider>
   )

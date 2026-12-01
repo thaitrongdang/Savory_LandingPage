@@ -15,8 +15,13 @@ import { Button, Empty, ErrorBox } from '@/components/ui'
 import { AuthScreen } from '@/screens/Auth'
 import { FamilyStep, KitchenBudgetStep, OnboardingShell, PantryStep, ScheduleStep, TasteStep } from '@/screens/onboarding'
 import { AiLoadingScreen } from '@/screens/AiLoading'
+import { defaultProfile } from '@/data/mock'
+import { MAIN_TOUR, ONBOARDING_TOUR, useGuide } from '@/components/guide/Guide'
+import { goalKey, onbTourKey, readFlag, tourKey, writeFlag } from '@/lib/guideFlags'
 import { PlanScreen, ProfileMenu } from '@/screens/Plan'
 import { RecipeScreen } from '@/screens/Recipe'
+import { MonthCalendarScreen } from '@/screens/MonthCalendar'
+import { vnNow } from '@/lib/calendar'
 import { RecipesListScreen, type RecipeFilter } from '@/screens/RecipesList'
 import { CartScreen } from '@/screens/Cart'
 import { WalletScreen } from '@/screens/Wallet'
@@ -84,9 +89,14 @@ async function startGoogleLogin(remember: boolean): Promise<string | null> {
 export function AuthPage() {
   const router = useRouter()
   const { session, profile, login, register, loginDemo, authReady } = useApp()
-  const go = (hasProfile: boolean) => router.push(hasProfile ? '/workspace/plan' : '/workspace/onboarding')
+  const leftRef = useRef(false)
+  // Đang gửi form: chờ hồ sơ tải xong rồi go() tự chuyển trang, để không lỡ vào nhầm Onboarding.
+  const submittingRef = useRef(false)
+  const go = (hasProfile: boolean) => {
+    leftRef.current = true
+    router.replace(hasProfile ? '/workspace/plan' : '/workspace/onboarding')
+  }
   const [oauthError, setOauthError] = useState('')
-  const [fromOauth, setFromOauth] = useState(false)
   const [googleReady, setGoogleReady] = useState(false)
   useEffect(() => {
     void googleAuthEnabled().then(setGoogleReady)
@@ -96,12 +106,16 @@ export function AuthPage() {
   useEffect(() => {
     const r = takeOauthReturn()
     if (r.error) setOauthError('Đăng nhập Google chưa thành công. Vui lòng thử lại hoặc dùng email.')
-    if (r.ok) setFromOauth(true)
   }, [])
+  // Đã có phiên (vừa quay về từ Google, hoặc đã "Ghi nhớ đăng nhập" từ lần trước): vào thẳng app,
+  // không bắt người dùng nhìn lại màn đăng nhập.
   useEffect(() => {
-    if (fromOauth && authReady && session) go(!!profile)
+    // Phiên demo (đã bấm "Dùng thử nhanh" trước đó) KHÔNG tự vào app: phải thấy form để đăng nhập Gmail/Google.
+    if (!authReady || !session || session.email === defaultProfile.email || leftRef.current || submittingRef.current) return
+    leftRef.current = true
+    router.replace(profile ? '/workspace/plan' : '/workspace/onboarding')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fromOauth, authReady, session])
+  }, [authReady, session])
 
   return (
     <AppViewport>
@@ -110,13 +124,15 @@ export function AuthPage() {
         initialError={oauthError}
         onContinue={() => go(!!profile)}
         onLogin={async (email, pw, remember) => {
-          const r = await login(email, pw, remember)
+          submittingRef.current = true
+          const r = await login(email, pw, remember).finally(() => (submittingRef.current = false))
           if ('error' in r) return r.error
           go(r.hasProfile)
           return null
         }}
         onRegister={async (name, email, pw, remember) => {
-          const r = await register(name, email, pw, remember)
+          submittingRef.current = true
+          const r = await register(name, email, pw, remember).finally(() => (submittingRef.current = false))
           if ('error' in r) return r.error
           go(r.hasProfile)
           return null
@@ -142,6 +158,19 @@ const ONBOARDING_COPY = [
 export function OnboardingPage() {
   const router = useRouter()
   const { draft, updateDraft, onboardingStep: step, setOnboardingStep, completeOnboarding, profile, plan } = useApp()
+  const { session } = useApp()
+  const guide = useGuide()
+  // Lần đầu tạo plan: hướng dẫn phần khai báo trước (giai đoạn 1 của tutorial).
+  useEffect(() => {
+    const email = session?.email
+    if (!email || profile || step !== 0 || readFlag(onbTourKey(email))) return
+    const id = window.setTimeout(() => {
+      writeFlag(onbTourKey(email))
+      guide.startTour(ONBOARDING_TOUR)
+    }, 600)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.email, profile, step])
   const copy = ONBOARDING_COPY[step]
   const { total, meals } = draftCounts(draft)
   const next = () => setOnboardingStep(Math.min(4, step + 1))
@@ -175,22 +204,15 @@ export function OnboardingPage() {
   )
 }
 
-const STEP_MS = 750
-
-function GeneratingView({ profile, onDone }: { profile: Profile; onDone: () => void }) {
-  const steps = aiStepsFor(profile)
-  const [done, setDone] = useState(0)
-  const doneRef = useRef(onDone)
-  doneRef.current = onDone
+/** Màn chờ: gọi AI ngay khi hiện, đồng hồ và các bước chạy theo tiến độ thật server báo về. */
+function GeneratingView({ profile }: { profile: Profile }) {
+  const { startGeneration, genProgress } = useApp()
+  const startRef = useRef(startGeneration)
+  startRef.current = startGeneration
   useEffect(() => {
-    if (done > steps.length) {
-      doneRef.current()
-      return
-    }
-    const t = setTimeout(() => setDone((d) => d + 1), done === steps.length ? 900 : STEP_MS)
-    return () => clearTimeout(t)
-  }, [done, steps.length])
-  return <AiLoadingScreen done={Math.min(done, steps.length)} steps={steps} mealCount={profile.mealSlots.length * profile.cookDays.length} />
+    startRef.current()
+  }, [])
+  return <AiLoadingScreen progress={genProgress} mealCount={profile.mealSlots.length * profile.cookDays.length} />
 }
 
 /** Jump-controller entry: re-run the AI generation, then land on the plan. */
@@ -211,16 +233,33 @@ export function PlanPage() {
   const desktop = useMediaQuery('(min-width: 768px)')
   const app = useApp()
   const { plan, profile, planStatus, planError, session } = app
+  const guide = useGuide()
+
+  // Người mới: thực đơn đầu tiên hiện ra → tutorial giao diện chính rồi các màn phụ,
+  // xong (hoặc bỏ qua) → hỏi mục tiêu tiết kiệm (GoalPromptHost).
+  const email = session?.email
+  const ready = !!(email && profile && plan && plan.meals.length > 0 && planStatus === 'idle')
+  useEffect(() => {
+    if (!ready || !email || readFlag(tourKey(email))) return
+    const id = window.setTimeout(() => {
+      writeFlag(tourKey(email))
+      guide.startTour(MAIN_TOUR, () => {
+        if (!readFlag(goalKey(email))) guide.requestGoal(true)
+      })
+    }, 700)
+    return () => window.clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, email])
 
   if (profile && planStatus === 'loading') {
     return (
       <AppViewport>
-        <GeneratingView profile={profile} onDone={app.finishGeneration} />
+        <GeneratingView profile={profile} />
       </AppViewport>
     )
   }
 
-  const menu = !desktop && profile && (
+  const menu = profile && (
     <ProfileMenu
       name={session?.name ?? profile.displayName}
       onEdit={() => router.push('/workspace/profile')}
@@ -297,6 +336,7 @@ export function PlanPage() {
           onRate={app.rate}
           onSwap={app.swap}
           onCreateCart={() => router.push('/workspace/cart')}
+          onOpenCalendar={() => router.push('/workspace/calendar')}
           onChangePlan={() => {
             app.startEditProfile()
             router.push('/workspace/onboarding')
@@ -308,10 +348,46 @@ export function PlanPage() {
   )
 }
 
+/** Lịch tháng: các tuần đã lên thực đơn, bấm một ngày để xem các bữa, tổng ngày và đổi thực đơn ngày đó. */
+export function CalendarPage() {
+  useDemoFallback()
+  const router = useRouter()
+  const app = useApp()
+  const { plan, planHistory, loadPlanHistory, loadWeekRecipes, swapDay, setSelectedDay } = app
+  const [loading, setLoading] = useState(planHistory === null)
+  useEffect(() => {
+    let alive = true
+    void loadPlanHistory().finally(() => alive && setLoading(false))
+    return () => {
+      alive = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  // Tuần đang dùng: lấy bản mới nhất trong app (đã gồm các món vừa đổi).
+  const weeks = (planHistory ?? []).map((w) => (w.active && plan ? { ...w, plan } : w))
+  return (
+    <AppViewport bottom={<TabBar />}>
+      <MonthCalendarScreen
+        weeks={weeks}
+        todayIso={vnNow().toISOString().slice(0, 10)}
+        loading={loading}
+        onBack={() => router.push('/workspace/plan')}
+        onOpenRecipe={(id) => router.push(`/workspace/recipe/${id}`)}
+        onOpenDay={(id) => void loadWeekRecipes(id)}
+        onSwapDay={async (day) => {
+          const n = await swapDay(day)
+          setSelectedDay(day)
+          return n
+        }}
+      />
+    </AppViewport>
+  )
+}
+
 export function RecipesPage() {
   useDemoFallback()
   const router = useRouter()
-  const { saved, plan } = useApp()
+  const { saved, plan, profile } = useApp()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<RecipeFilter>('all')
   const planIds = [...new Set((plan?.meals ?? []).map((m) => m.recipeId))]
@@ -319,6 +395,7 @@ export function RecipesPage() {
     <AppViewport bottom={<TabBar />}>
       <RecipesListScreen
         recipes={[...listApiRecipes().filter((r) => planIds.includes(r.id) || saved.includes(r.id)), ...recipes]}
+        pantry={profile?.pantry ?? []}
         query={query}
         onQuery={setQuery}
         filter={filter}

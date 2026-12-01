@@ -1,6 +1,8 @@
 import type { Cart, CartItem, CookTime, CuisineId, DietId, Goal, MealSlot, Order, PlanMeal, Profile, Recipe, Store, WalletTransaction, WeeklyPlan } from '@/lib/types'
 import { getCatalogIngredient } from '@/lib/ai/dietary-catalog'
 import { portionsOf } from '@/lib/planner'
+import { addDaysIso, cycleLabel, dayNumberOf } from '@/lib/cookDates'
+import { currentMondayIso } from '@/lib/calendar'
 import type { ApiCart, ApiOrder, ApiPlanMeal, ApiProfile, ApiRecipe, ApiWallet, ApiWeeklyPlan } from './contracts'
 
 const DIET_TO_API: Record<DietId, ApiProfile['diet']> = {
@@ -179,10 +181,15 @@ export function fromApiWeeklyPlan(api: ApiWeeklyPlan, fallbackPortions = 2): Wee
       tried: [m.recipe_id],
     }
   })
+  // Ngày thật của từng ngày trong plan: ngày tự chọn (cook_dates) hoặc Thứ 2..CN của tuần đó.
+  const monday = api.week_start || currentMondayIso()
+  const dates = api.cook_dates?.length ? api.cook_dates : Array.from({ length: 7 }, (_, i) => addDaysIso(monday, i))
+  const span = api.cook_dates?.length ? dates : [dates[0], dates[6]]
   return {
     id: api.plan_id,
-    weekLabel: 'Tuần 30/11 – 06/12',
-    dayNumbers: [30, 1, 2, 3, 4, 5, 6],
+    dates,
+    weekLabel: cycleLabel(span, 'vi'),
+    dayNumbers: dates.map(dayNumberOf),
     budget: api.budget_vnd,
     totalCost: api.est_cost_vnd,
     savings: api.budget_vnd - api.est_cost_vnd,
@@ -231,10 +238,9 @@ export function fromApiRecipe(api: ApiRecipe, opts: { costPerServing?: number; f
     ...(r.cook_time_min <= 30 ? ['Dưới 30 phút'] : ['Đậm đà cơm nhà']),
     ...(r.cuisine_subregion ? [r.cuisine_subregion] : []),
   ]
-  // Điểm đánh giá cộng đồng ổn định theo UUID để giao diện luôn chân thực
-  const hashSeed = r.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
-  const avgRating = Number((4.6 + (hashSeed % 4) * 0.1).toFixed(1))
-  const ratingCount = 80 + (hashSeed % 190)
+  // Điểm đánh giá thật từ bảng ratings (API tổng hợp); chưa ai chấm thì 0 và giao diện ghi "Chưa có lượt chấm".
+  const ratingCount = r.rating_count ?? 0
+  const avgRating = ratingCount > 0 ? Number((r.rating_avg ?? 0).toFixed(1)) : 0
 
   return {
     id: r.id,

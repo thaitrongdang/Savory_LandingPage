@@ -57,6 +57,8 @@ export type ApiPlanMeal = {
 export type ApiWeeklyPlan = {
   plan_id: string
   week_start: string
+  /** Ngày nấu thật (YYYY-MM-DD) của từng ngày trong plan: day i ↔ cook_dates[i-1]. Không có = Thứ 2..CN của week_start. */
+  cook_dates?: string[]
   budget_vnd: number
   est_cost_vnd: number
   meals: ApiPlanMeal[]
@@ -89,6 +91,9 @@ export type ApiRecipe = {
   source: 'seed' | 'web'
   source_name?: string
   source_url?: string
+  /** Điểm trung bình thật từ bảng ratings (mọi người dùng); null khi chưa ai chấm. */
+  rating_avg?: number | null
+  rating_count?: number
 }
 
 /** Chỉ 2 siêu thị có giá thật: Co.op Online và GO!. */
@@ -179,3 +184,6 @@ export type ApiErrorBody = {
     message: string
   }
 }
+
+/** Giai đoạn tạo thực đơn mà server báo về theo thời gian thực (POST /api/plan/generate, NDJSON). */
+export type PlanStepId = 'guard' | 'retrieve' | 'ai' | 'budget' | 'save'

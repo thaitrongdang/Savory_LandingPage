@@ -1,9 +1,12 @@
 import type { MealSlot, PlanMeal, Profile, Recipe, WeeklyPlan } from './types'
 import { CUISINES, DIETS, defaultProfile, defaultTaste, recipes, recipeById } from '@/data/mock'
 import { GOAL_LABEL, formatAmount, formatMoney } from './format'
+import { currentWeekMeta } from './calendar'
+import { cycleLabel, dayNumberOf } from './cookDates'
 
-export const WEEK_LABEL = 'Tuần 30/11 – 06/12'
-export const WEEK_DAY_NUMBERS = [30, 1, 2, 3, 4, 5, 6]
+const initialWeek = currentWeekMeta()
+export const WEEK_LABEL = initialWeek.weekLabel
+export const WEEK_DAY_NUMBERS = initialWeek.dayNumbers
 export const SLOT_ORDER: MealSlot[] = ['sang', 'trua', 'toi']
 const CATALOG_SIZE = 214
 
@@ -85,10 +88,13 @@ export function summarize(p: Profile, meals: PlanMeal[], savings: number) {
 function finalize(p: Profile, meals: PlanMeal[], blocked: number, id: string): WeeklyPlan {
   const totalCost = meals.reduce((s, m) => s + m.cost, 0)
   const savings = p.weeklyBudget - totalCost
+  const week = currentWeekMeta()
+  const dates = p.cookDates?.length ? p.cookDates : undefined
   return {
     id,
-    weekLabel: WEEK_LABEL,
-    dayNumbers: WEEK_DAY_NUMBERS,
+    ...(dates ? { dates } : {}),
+    weekLabel: dates ? cycleLabel(dates, 'vi') : week.weekLabel,
+    dayNumbers: dates ? dates.map(dayNumberOf) : week.dayNumbers,
     budget: p.weeklyBudget,
     totalCost,
     savings,
@@ -201,7 +207,7 @@ export function tasteInsight(p: Profile, ratings: Record<string, number>, traits
   return { summary, liked: liked.slice(0, 6), allergies: p.allergies, dislikes: [...p.dislikes, ...disliked, ...traits], ratedCount: Object.keys(ratings).length }
 }
 
-/** Fixed demo week (14 meals, 486.000đ) used by the auto demo and the demo account. */
+/** Fixed demo week (14 meals, 486.500đ) used by the auto demo and the demo account. */
 const DEMO_MEALS: Array<[string, number]> = [
   ['ga-chien-sa', 32000],
   ['canh-chua-ca', 38000],
