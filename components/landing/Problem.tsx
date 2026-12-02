@@ -10,9 +10,9 @@ import { cn } from '@/lib/format'
 interface Story {
   id: string
   numTo: number
+  decimals: number
   numPrefix?: string
-  numSuffixVi: string
-  numSuffixEn: string
+  numSuffix?: string
   unitVi: string
   unitEn: string
   titleVi: string
@@ -31,9 +31,8 @@ interface Story {
 const STORIES: Story[] = [
   {
     id: 'time',
-    numTo: 37,
-    numSuffixVi: ',3',
-    numSuffixEn: '.3',
+    numTo: 37.3,
+    decimals: 1,
     unitVi: 'phút / bữa',
     unitEn: 'min / meal',
     titleVi: 'Áp lực “hôm nay ăn gì?” mỗi chiều',
@@ -50,10 +49,10 @@ const STORIES: Story[] = [
   },
   {
     id: 'price',
-    numTo: 4,
+    numTo: 4.03,
+    decimals: 2,
     numPrefix: '+',
-    numSuffixVi: ',03%',
-    numSuffixEn: '.03%',
+    numSuffix: '%',
     unitVi: 'giá ăn uống tăng',
     unitEn: 'food CPI rise',
     titleVi: 'Thực đơn rời rạc khỏi giá siêu thị thật',
@@ -71,8 +70,8 @@ const STORIES: Story[] = [
   {
     id: 'waste',
     numTo: 9,
-    numSuffixVi: 'M',
-    numSuffixEn: 'M',
+    decimals: 0,
+    numSuffix: 'M',
     unitVi: 'tấn lãng phí / năm',
     unitEn: 'tonnes wasted / yr',
     titleVi: 'Đồ mua dư nằm quên trong tủ lạnh',
@@ -138,18 +137,22 @@ export function Problem() {
                     )}
                   >
                     <div className="flex items-start gap-4 sm:gap-6">
-                      <div className="w-[104px] shrink-0 sm:w-[126px]">
+                      <div className="w-[132px] shrink-0 sm:w-[164px]">
                         <p
                           className={cn(
-                            'tabular text-[34px] leading-none font-semibold tracking-[-0.04em] transition-colors sm:text-[42px]',
+                            'tabular text-[32px] leading-none font-semibold tracking-[-0.04em] whitespace-nowrap transition-colors sm:text-[40px]',
                             isOn ? 'text-terra' : 'text-ink/80 group-hover:text-ink',
                           )}
                         >
                           <CountUp
                             to={s.numTo}
+                            decimals={s.decimals}
+                            decimalChar={lang === 'en' ? '.' : ','}
                             prefix={s.numPrefix ?? ''}
-                            suffix={lang === 'en' ? s.numSuffixEn : s.numSuffixVi}
+                            suffix={s.numSuffix ?? ''}
+                            duration={1500}
                             separator=""
+                            repeat
                           />
                         </p>
                         <p className="mt-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">

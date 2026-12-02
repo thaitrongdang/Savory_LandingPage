@@ -62,28 +62,36 @@ export function BlurText({
 }
 
 /**
- * 2. CountUp — inspired by https://reactbits.dev/text-animations/count-up
- * Smoothly rolls numbers up on scroll into view with Vietnamese thousand separators.
+ * 2. CountUp — inspired by https://reactbits.dev/text-animations/count-up & Velo
+ * Smoothly rolls numbers (including decimals) up whenever scrolled into view.
  */
 export function CountUp({
   to,
   from = 0,
-  duration = 1300,
+  duration = 1400,
+  decimals = 0,
+  decimalChar = '.',
   prefix = '',
   suffix = '',
   separator = '.',
+  repeat = false,
   className,
 }: {
   to: number
   from?: number
   duration?: number
+  decimals?: number
+  decimalChar?: string
   prefix?: string
   suffix?: string
   separator?: string
+  /** When true, resets when scrolled out of view and re-animates on re-entry (Velo style). */
+  repeat?: boolean
   className?: string
 }) {
   const [val, setVal] = useState(from)
-  const [started, setStarted] = useState(false)
+  const [runId, setRunId] = useState(0)
+  const [inView, setInView] = useState(false)
   const ref = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
@@ -92,18 +100,22 @@ export function CountUp({
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setStarted(true)
-          io.disconnect()
+          setInView(true)
+          setRunId((n) => n + 1)
+          if (!repeat) io.disconnect()
+        } else if (repeat) {
+          setInView(false)
+          setVal(from)
         }
       },
       { threshold: 0.2 },
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [])
+  }, [repeat, from])
 
   useEffect(() => {
-    if (!started) return
+    if (!inView || runId === 0) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) {
       setVal(to)
@@ -114,16 +126,18 @@ export function CountUp({
     const step = (now: number) => {
       const progress = Math.min(1, (now - start) / duration)
       const eased = 1 - Math.pow(1 - progress, 3)
-      setVal(Math.round(from + (to - from) * eased))
+      const next = from + (to - from) * eased
+      setVal(decimals > 0 ? Number(next.toFixed(decimals)) : Math.round(next))
       if (progress < 1) raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
-  }, [started, from, to, duration])
+  }, [inView, runId, from, to, duration, decimals])
 
-  const formatted = separator
-    ? String(val).replace(/\B(?=(\d{3})+(?!\d))/g, separator)
-    : String(val)
+  const fixed = decimals > 0 ? val.toFixed(decimals) : String(Math.round(val))
+  const [intPart, fracPart] = fixed.split('.')
+  const groupedInt = separator ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, separator) : intPart
+  const formatted = fracPart !== undefined ? `${groupedInt}${decimalChar}${fracPart}` : groupedInt
 
   return (
     <span ref={ref} className={cn('tabular', className)}>
