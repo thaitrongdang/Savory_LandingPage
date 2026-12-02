@@ -186,18 +186,17 @@
 }
 
 html.landing-smooth-snap {
-  scroll-behavior: smooth;
   scroll-padding-top: 84px;
 }
 
-/* Gentle, non-jerky proximity snap on desktop only — softly settles when pausing near a section edge */
-@media (min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+/* Native proximity snap on touch devices only; desktop uses silky inertial JS scroll + gentle settle */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
   html.landing-smooth-snap {
     scroll-snap-type: y proximity;
   }
-  html.landing-smooth-snap main > section {
+  html.landing-smooth-snap main > section,
+  html.landing-smooth-snap footer {
     scroll-snap-align: start;
-    scroll-snap-stop: normal;
   }
 }
 
