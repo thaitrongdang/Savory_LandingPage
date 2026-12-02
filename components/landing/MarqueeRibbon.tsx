@@ -36,14 +36,11 @@ export function MarqueeRibbon() {
 function MomoBadge() {
   return (
     <span className="group inline-flex items-center gap-2.5 text-ink/55 transition-colors hover:text-[#A50064]">
-      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-ink/[0.07] font-bold tracking-tight text-ink/70 transition-colors group-hover:bg-[#A50064] group-hover:text-white">
-        <span className="grid grid-cols-2 gap-[1.5px] text-[8.5px] leading-none font-extrabold">
-          <span>m</span>
-          <span>o</span>
-          <span>m</span>
-          <span>o</span>
-        </span>
-      </span>
+      <img
+        src="/assets/partners/momo.png"
+        alt="MoMo"
+        className="h-9 w-9 rounded-[10px] object-contain opacity-85 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0"
+      />
       <span className="text-[17px] font-bold tracking-[-0.03em]">MoMo</span>
     </span>
   )

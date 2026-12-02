@@ -159,14 +159,11 @@ const HORIZONS: Horizon[] = [
         />
         <div className="relative flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#A50064] text-white shadow-[0_8px_20px_-6px_rgba(165,0,100,0.85)]">
-              <span className="grid grid-cols-2 gap-[1.5px] text-[10px] leading-none font-extrabold">
-                <span>m</span>
-                <span>o</span>
-                <span>m</span>
-                <span>o</span>
-              </span>
-            </span>
+            <img
+              src="/assets/partners/momo.png"
+              alt="MoMo"
+              className="h-11 w-11 shrink-0 rounded-2xl object-contain shadow-[0_8px_20px_-6px_rgba(165,0,100,0.75)]"
+            />
             <div>
               <p className="text-[14px] font-semibold">MoMo Mini App</p>
               <p className="text-[11.5px] text-white/55">{t('30M+ người dùng ví', '30M+ wallet users')}</p>
