@@ -64,11 +64,11 @@ function BachKhoaBadge() {
 
 function UtsBadge() {
   return (
-    <span className="group inline-flex items-center gap-2 text-ink/75 transition-all duration-300 hover:text-ink">
+    <span className="group inline-flex items-center text-ink/80 transition-all duration-300 hover:text-ink">
       <img
         src="/assets/partners/uts.png"
         alt="University of Technology Sydney (UTS)"
-        className="h-9 w-auto object-contain opacity-85 mix-blend-multiply transition-all duration-300 group-hover:scale-105 group-hover:opacity-100"
+        className="-my-4 h-20 w-auto object-contain opacity-90 mix-blend-multiply transition-all duration-300 group-hover:scale-105 group-hover:opacity-100 sm:-my-5 sm:h-24"
       />
     </span>
   )
