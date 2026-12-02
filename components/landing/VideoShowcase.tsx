@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { Play, Sparkles, Volume2 } from 'lucide-react'
-import { BlurText, ScrollReveal } from '@/components/effects/ReactBits'
+import { BlurText, Magnet, ScrollReveal, ShinyText } from '@/components/effects/ReactBits'
 import { useLang } from '@/state/LanguageContext'
 import { cn } from '@/lib/format'
 
@@ -53,9 +53,9 @@ export function VideoShowcase() {
         <ScrollReveal>
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-[680px]">
-              <p className="inline-flex items-center gap-2 text-[13px] font-medium tracking-wide text-terra uppercase sm:text-[14px]">
-                <Sparkles size={14} strokeWidth={2} />
-                {t('Phim ra mắt chính thức · 3 phút', 'Official Launch Film · 3 Min')}
+              <p className="inline-flex items-center gap-2 text-[13px] font-semibold tracking-[0.12em] uppercase sm:text-[13.5px]">
+                <Sparkles size={14} strokeWidth={2} className="text-terra" />
+                <ShinyText text={t('Phim ra mắt chính thức · 3 phút', 'Official Launch Film · 3 Min')} />
               </p>
               <h2 className="mt-2.5 text-[29px] leading-[1.14] font-semibold tracking-[-0.03em] sm:mt-3 sm:text-[44px]">
                 <BlurText
@@ -101,9 +101,11 @@ export function VideoShowcase() {
                   aria-label={t('Phát video giới thiệu Savory 3 phút', 'Play 3-minute Savory launch video')}
                   className="group absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-black/70 via-black/25 to-black/20 p-6 text-center transition-colors hover:bg-black/35"
                 >
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-terra text-white shadow-[0_14px_34px_-6px_rgba(232,76,43,0.75)] ring-8 ring-white/15 transition-transform duration-300 group-hover:scale-110 sm:h-20 sm:w-20">
-                    <Play size={28} strokeWidth={2} className="ml-1 fill-current sm:h-8 sm:w-8" />
-                  </span>
+                  <Magnet padding={64} magnetStrength={4}>
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-terra text-white shadow-[0_14px_34px_-6px_rgba(232,76,43,0.75)] ring-8 ring-white/15 transition-transform duration-300 group-hover:scale-110 sm:h-20 sm:w-20">
+                      <Play size={28} strokeWidth={2} className="ml-1 fill-current sm:h-8 sm:w-8" />
+                    </span>
+                  </Magnet>
                   <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-black/55 px-4 py-1.5 text-[12.5px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-md sm:text-[13.5px]">
                     <Volume2 size={14} strokeWidth={2} className="text-terra" />
                     {t('Xem phim giới thiệu Savory · 03:00', 'Watch Savory Launch Film · 03:00')}

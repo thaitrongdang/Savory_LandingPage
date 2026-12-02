@@ -1,288 +1,218 @@
 'use client'
 
-import { Check, Minus } from 'lucide-react'
-import { BlurText, ScrollReveal } from '@/components/effects/ReactBits'
+import { useState } from 'react'
+import { ArrowRight, Check, PiggyBank, ShoppingBasket, Sparkles, UtensilsCrossed } from 'lucide-react'
+import { BlurText, Magnet, ScrollReveal, ShinyText, SpotlightCard } from '@/components/effects/ReactBits'
+import { Button, MoneyText } from '@/components/ui'
 import { useLang } from '@/state/LanguageContext'
+import { cn } from '@/lib/format'
 
-interface ComparisonRow {
-  labelVi: string
-  labelEn: string
-  recipe: string
-  grocery: string
-  tracker: string
-}
-
-const COMPARISON_ROWS: ComparisonRow[] = [
-  {
-    labelVi: 'Lên thực đơn AI theo khẩu vị & thiết bị bếp',
-    labelEn: 'AI meal plans by taste & kitchen gear',
-    recipe: 'partial',
-    grocery: 'none',
-    tracker: 'none',
-  },
-  {
-    labelVi: 'Khóa cứng ngân sách tuần theo giá siêu thị thật',
-    labelEn: 'Hard weekly budget locked to real store prices',
-    recipe: 'none',
-    grocery: 'none',
-    tracker: 'none',
-  },
-  {
-    labelVi: 'Tự gộp giỏ đi chợ tuần & thanh toán VietQR 1 chạm',
-    labelEn: 'Weekly auto-cart & 1-tap VietQR checkout',
-    recipe: 'none',
-    grocery: 'partial',
-    tracker: 'none',
-  },
-  {
-    labelVi: 'Tự động đưa tiền dư ăn uống vào sổ tiết kiệm',
-    labelEn: 'Auto-sweep food surplus into Savings Ledger',
-    recipe: 'none',
-    grocery: 'none',
-    tracker: 'manual',
-  },
-]
-
-interface RevenueStream {
-  index: string
-  tagVi: string
-  tagEn: string
-  titleVi: string
-  titleEn: string
-  metricVi: string
-  metricEn: string
-  unitVi: string
-  unitEn: string
-  descVi: string
-  descEn: string
-  highlight?: boolean
-}
-
-const REVENUE_STREAMS: RevenueStream[] = [
-  {
-    index: '01',
-    tagVi: 'Cốt lõi · B2B2C',
-    tagEn: 'Core · B2B2C',
-    titleVi: 'Hoa hồng đi chợ siêu thị',
-    titleEn: 'Grocery Affiliate',
-    metricVi: '2–5%',
-    metricEn: '2–5%',
-    unitVi: 'Hoa hồng / đơn',
-    unitEn: 'Commission',
-    descVi: 'Nhận hoa hồng trên mỗi giỏ hàng hoàn tất điều hướng tới Co.op Online, GO!, Bách Hóa Xanh & WinMart — tần suất lặp lại hàng tuần, AOV 400k–1,2 triệu đ.',
-    descEn: 'Earned per completed grocery basket routed to Co.op Online, GO!, Bach Hoa Xanh & WinMart — high weekly repeat frequency with 400k–1.2M VND AOV.',
-    highlight: true,
-  },
-  {
-    index: '02',
-    tagVi: 'Định kỳ · Freemium',
-    tagEn: 'Recurring · Freemium',
-    titleVi: 'Savory Plus',
-    titleEn: 'Savory Plus',
-    metricVi: '49.000đ',
-    metricEn: '49k VND',
-    unitVi: 'mỗi tháng',
-    unitEn: 'per month',
-    descVi: 'Chế độ ăn chuyên sâu (gym, tiểu đường, thai kỳ), hồ sơ gia đình nhiều thành viên & Vision AI quét tủ lạnh. Gói miễn phí vẫn giữ trọn thực đơn 7 ngày, giỏ giá thật & sổ tiết kiệm.',
-    descEn: 'Specialized nutrition plans (gym, diabetes, maternity), shared family profiles & unlimited fridge-scan Vision AI. Free tier keeps 7-day AI plans, real-price cart & savings ledger.',
-  },
-  {
-    index: '03',
-    tagVi: 'Mở rộng · Hệ sinh thái',
-    tagEn: 'Expansion · Ecosystem',
-    titleVi: 'Retail Media & Fintech',
-    titleEn: 'Retail Media & Fintech',
-    metricVi: 'Media',
-    metricEn: 'Media',
-    unitVi: '+ Chia sẻ sinh lời',
-    unitEn: '+ Yield Share',
-    descVi: 'Gợi ý nguyên liệu tài trợ khớp đúng khẩu vị & ngân sách; chia sẻ hoa hồng giới thiệu khi đưa tiền dư tuần sang MoMo Túi Thần Tài và ngân hàng đối tác.',
-    descEn: 'Taste- & budget-matched sponsored ingredient placements plus referral share routing weekly surplus into MoMo Túi Thần Tài and partner banks.',
-  },
-]
+const PRESETS = [600000, 900000, 1200000, 1600000]
 
 export function BusinessModel() {
   const { lang, t } = useLang()
+  const [budget, setBudget] = useState(600000)
 
-  const cellText = (v: string) => {
-    if (v === 'partial') return <span className="text-[12.5px] font-medium text-muted">{t('Một phần', 'Partial')}</span>
-    if (v === 'manual') return <span className="text-[12.5px] font-medium text-muted">{t('Thủ công', 'Manual')}</span>
-    return <Minus size={14} className="mx-auto text-ink/20" />
-  }
+  // Modeled from live Savory demo ratio (~81% basket spend, ~19% weekly surplus)
+  const estSpend = Math.round((budget * 0.81) / 1000) * 1000
+  const weeklySaved = Math.max(0, budget - estSpend)
+  const yearlySaved = weeklySaved * 52
+
+  const milestoneText =
+    yearlySaved >= 12000000
+      ? t('Đủ quỹ du lịch nước ngoài cuối năm', 'Enough for a year-end international trip')
+      : yearlySaved >= 8000000
+        ? t('Đủ quỹ nâng cấp trọn bộ đồ gia dụng bếp', 'Enough to upgrade your entire smart kitchen')
+        : t('Đủ quỹ chuyến nghỉ dưỡng Đà Lạt cho 2 người', 'Enough for a 2-person Da Lat getaway')
+
+  const DIFFERENCES = [
+    {
+      icon: UtensilsCrossed,
+      titleVi: 'Không chỉ gợi ý công thức — mà khóa vào ngân sách tuần',
+      titleEn: 'Not just recipes — hard-locked to your weekly budget',
+      descVi: 'App công thức dừng ở danh sách món; Savory kiểm tra từng nguyên liệu theo 3.621 mã hàng thật để tổng tuần luôn nằm trong hạn mức.',
+      descEn: 'Recipe apps stop at ideas; Savory checks every ingredient against 3,621 live store SKUs so your week always fits.',
+    },
+    {
+      icon: ShoppingBasket,
+      titleVi: 'Tự gộp giỏ, trừ đồ có sẵn & so giá Co.op Online vs GO!',
+      titleEn: 'Auto-merged cart, pantry deducted & store prices compared',
+      descVi: 'Bỏ hẳn bước cộng tay nguyên liệu và mở từng app đi chợ — Savory gom đúng quy cách bán lẻ và chọn nơi rẻ hơn mỗi tuần.',
+      descEn: 'Skip manual grocery lists and tab-hopping — Savory groups exact retail packs and spots the cheaper chain automatically.',
+    },
+    {
+      icon: PiggyBank,
+      titleVi: 'Biến tiền dư đi chợ thành thói quen tiết kiệm thật',
+      titleEn: 'Turns leftover grocery cash into real weekly savings',
+      descVi: 'Thanh toán VietQR qua SePay xác nhận tự động, phần dư ngân sách chuyển ngay vào Sổ tiết kiệm cá nhân — không cần ghi chép tay.',
+      descEn: 'Dynamic SePay VietQR confirms checkout automatically and sweeps your unspent food budget straight into your Savings Ledger.',
+    },
+  ]
 
   return (
     <section id="mo-hinh" className="scroll-mt-24 py-16 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-8">
-        {/* Part 1: Differentiation */}
         <ScrollReveal>
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div className="max-w-[680px]">
-              <p className="text-[12.5px] font-semibold tracking-[0.14em] text-terra uppercase">
-                {t('Khác biệt & Tác động', 'Differentiation & Impact')}
-              </p>
-              <h2 className="mt-3 text-[30px] leading-[1.12] font-semibold tracking-[-0.035em] text-ink sm:text-[44px]">
-                <BlurText
-                  key={lang}
-                  text={t(
-                    'Một vòng khép kín duy nhất thay cho 3 ứng dụng rời rạc.',
-                    'One closed loop replacing three disconnected apps.',
-                  )}
-                  delay={45}
-                />
-              </h2>
-            </div>
-            <p className="max-w-[340px] text-[14.5px] leading-[1.6] text-muted">
-              {t(
-                'Thực đơn AI chỉ thật sự có giá trị khi khóa được vào giá siêu thị thật và biến tiền dư thành tiết kiệm.',
-                'AI meal plans only matter when locked to real store prices and wired directly to savings.',
-              )}
+          <div className="max-w-[740px]">
+            <p className="text-[12.5px] font-semibold tracking-[0.14em] uppercase">
+              <ShinyText text={t('Tiết kiệm nhìn thấy được', 'Savings You Can Actually Feel')} />
             </p>
+            <h2 className="mt-3 text-[30px] leading-[1.12] font-semibold tracking-[-0.035em] text-ink sm:text-[46px]">
+              <BlurText
+                key={lang}
+                text={t(
+                  'Thử kéo ngân sách tuần của nhà bạn — xem Savory giữ lại bao nhiêu mỗi năm.',
+                  'Slide your weekly food budget — see how much Savory saves in a year.',
+                )}
+                delay={45}
+              />
+            </h2>
           </div>
         </ScrollReveal>
 
-        <ScrollReveal delay={80}>
-          <div className="mt-10 overflow-x-auto rounded-[26px] bg-white/90 shadow-card ring-1 ring-ink/[0.06] backdrop-blur-sm">
-            <table className="w-full min-w-[640px] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-ink/[0.08] text-[12.5px] tracking-[0.02em]">
-                  <th className="px-6 py-4.5 font-semibold text-muted uppercase">{t('Khả năng', 'Capability')}</th>
-                  <th className="px-4 py-4.5 text-center font-medium text-muted">{t('App công thức', 'Recipe Apps')}</th>
-                  <th className="px-4 py-4.5 text-center font-medium text-muted">{t('App đi chợ', 'Grocery Apps')}</th>
-                  <th className="px-4 py-4.5 text-center font-medium text-muted">{t('Sổ chi tiêu', 'Expense Trackers')}</th>
-                  <th className="bg-[#191A18] px-6 py-4.5 text-center text-[13px] font-semibold tracking-normal text-white">
-                    Savory
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-ink/[0.06] text-[14.5px]">
-                {COMPARISON_ROWS.map((row) => (
-                  <tr key={row.labelEn} className="transition-colors hover:bg-cream/40">
-                    <td className="px-6 py-4.5 font-medium text-ink">{lang === 'en' ? row.labelEn : row.labelVi}</td>
-                    <td className="px-4 py-4.5 text-center">{cellText(row.recipe)}</td>
-                    <td className="px-4 py-4.5 text-center">{cellText(row.grocery)}</td>
-                    <td className="px-4 py-4.5 text-center">{cellText(row.tracker)}</td>
-                    <td className="bg-[#191A18]/[0.03] px-6 py-4.5 text-center">
-                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-ink text-white">
-                        <Check size={13} strokeWidth={2.6} />
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </ScrollReveal>
-
-        {/* Quiet hairline KPI strip (no card boxes) */}
-        <ScrollReveal delay={120}>
-          <div className="mt-10 grid gap-8 border-y border-ink/[0.09] py-8 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-ink/[0.09]">
-            {[
-              {
-                val: '< 5 min',
-                valVi: '< 5 phút',
-                labelVi: 'Lên kế hoạch & đi chợ mỗi tuần',
-                labelEn: 'Weekly planning & checkout time',
-                accent: false,
-              },
-              {
-                val: '3,621',
-                valVi: '3.621',
-                labelVi: 'SKU giá thật từ Co.op Online & GO!',
-                labelEn: 'Live Co.op Online & GO! SKUs',
-                accent: false,
-              },
-              {
-                val: '~5.7M đ',
-                valVi: '~5,7 triệu đ',
-                labelVi: 'Tiền dư cơm nhà tích lũy mỗi năm',
-                labelEn: 'Annual home-cooking savings potential',
-                accent: true,
-              },
-            ].map((k, idx) => (
-              <div key={k.labelEn} className={idx > 0 ? 'sm:pl-8' : ''}>
-                <p
-                  className={
-                    k.accent
-                      ? 'tabular text-[34px] leading-none font-semibold tracking-[-0.035em] text-terra sm:text-[40px]'
-                      : 'tabular text-[34px] leading-none font-semibold tracking-[-0.035em] text-ink sm:text-[40px]'
-                  }
-                >
-                  {lang === 'en' ? k.val : k.valVi}
-                </p>
-                <p className="mt-2 text-[14px] text-muted">{lang === 'en' ? k.labelEn : k.labelVi}</p>
-              </div>
-            ))}
-          </div>
-        </ScrollReveal>
-
-        {/* Part 2: Business Model — Swiss Editorial Horizontal Ledger */}
-        <div className="mt-16 grid gap-10 sm:mt-24 lg:grid-cols-[0.82fr_1.38fr] lg:items-start lg:gap-16">
+        <div className="mt-10 grid gap-6 sm:mt-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch lg:gap-8">
+          {/* Left: Interactive Weekly Budget & Annual Savings Calculator (Dark Obsidian SpotlightCard) */}
           <ScrollReveal>
-            <div className="lg:sticky lg:top-28">
-              <p className="text-[12.5px] font-semibold tracking-[0.14em] text-terra uppercase">
-                {t('Mô hình kinh doanh', 'Business Model')}
-              </p>
-              <h3 className="mt-3 text-[28px] leading-[1.12] font-semibold tracking-[-0.035em] text-ink sm:text-[40px]">
-                <BlurText
-                  key={lang}
-                  text={t(
-                    'Doanh thu tăng trưởng cùng mỗi giỏ hàng tiết kiệm.',
-                    'Revenue grows with every smarter weekly shop.',
-                  )}
-                  delay={45}
-                />
-              </h3>
-              <p className="mt-4 text-[15px] leading-[1.65] text-muted">
-                {t(
-                  'Ba lớp doanh thu gắn trực tiếp với giao dịch thực phẩm lặp lại hàng tuần — phân phối chi phí thấp qua hệ sinh thái MoMo Mini App.',
-                  'Three revenue layers tied directly to high-frequency weekly grocery spend — powered by low-CAC MoMo Mini App distribution.',
-                )}
-              </p>
-              <p className="mt-6 border-t border-ink/[0.08] pt-4 text-[12px] leading-relaxed text-muted/75">
-                {t(
-                  'Lưu ý: Tỷ lệ hoa hồng và giá gói là giả định minh họa cho mô hình tài chính, chưa phải thỏa thuận đối tác chính thức.',
-                  'Note: Commission rates and subscription pricing are illustrative modeling assumptions, not finalized partner agreements.',
-                )}
-              </p>
-            </div>
+            <SpotlightCard
+              spotlightColor="rgba(232, 76, 43, 0.22)"
+              className="flex h-full flex-col justify-between rounded-[28px] bg-[#191A18] p-6 text-white shadow-[0_28px_72px_-28px_rgba(25,26,24,0.5)] ring-1 ring-white/10 sm:rounded-[34px] sm:p-8 lg:p-9"
+            >
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.08] px-3 py-1 text-[11.5px] font-semibold tracking-[0.06em] text-white/80 uppercase">
+                    <Sparkles size={12.5} className="text-terra" />
+                    {t('Ước tính tiết kiệm thật', 'Interactive Savings Estimator')}
+                  </span>
+                  <span className="text-[12px] text-white/50">{t('Dựa trên giỏ giá thật', 'Based on live basket ratio')}</span>
+                </div>
+
+                {/* Budget input header */}
+                <div className="mt-7 flex items-baseline justify-between gap-4">
+                  <span className="text-[13.5px] font-medium text-white/65">
+                    {t('Ngân sách đi chợ mỗi tuần', 'Your weekly grocery budget')}
+                  </span>
+                  <MoneyText value={budget} className="tabular text-[28px] font-semibold tracking-[-0.03em] text-white sm:text-[32px]" />
+                </div>
+
+                {/* Tactile range slider */}
+                <div className="mt-4">
+                  <input
+                    type="range"
+                    min={400000}
+                    max={2000000}
+                    step={50000}
+                    value={budget}
+                    aria-label={t('Ngân sách tuần', 'Weekly food budget')}
+                    onChange={(e) => setBudget(Number(e.target.value))}
+                    className="h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#E84C2B]"
+                  />
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {PRESETS.map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => setBudget(p)}
+                        className={cn(
+                          'tabular rounded-full px-3 py-1 text-[12px] font-semibold transition-all',
+                          budget === p
+                            ? 'bg-terra text-white shadow-[0_6px_16px_-6px_rgba(232,76,43,0.85)]'
+                            : 'bg-white/[0.07] text-white/65 hover:bg-white/[0.14] hover:text-white',
+                        )}
+                      >
+                        {p >= 1000000 ? `${(p / 1000000).toFixed(p % 1000000 === 0 ? 0 : 1)}M` : `${p / 1000}k`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Live output cards */}
+                <div className="mt-7 grid grid-cols-2 gap-3">
+                  <div className="rounded-[20px] bg-white/[0.05] p-4 ring-1 ring-white/[0.08]">
+                    <p className="text-[12px] text-white/55">{t('Giỏ siêu thị dự kiến', 'Est. Savory basket')}</p>
+                    <MoneyText value={estSpend} className="tabular mt-1.5 block text-[21px] font-semibold text-white sm:text-[24px]" />
+                    <p className="mt-1 text-[11.5px] text-white/45">{t('~81% ngân sách tuần', '~81% of weekly cap')}</p>
+                  </div>
+                  <div className="rounded-[20px] bg-[#1F7A4C]/20 p-4 ring-1 ring-[#4ade80]/25">
+                    <p className="text-[12px] text-[#86efac]">{t('Tiền dư mỗi tuần', 'Weekly surplus')}</p>
+                    <MoneyText value={weeklySaved} sign className="tabular mt-1.5 block text-[21px] font-semibold text-[#4ade80] sm:text-[24px]" />
+                    <p className="mt-1 text-[11.5px] text-[#86efac]/75">{t('Chuyển vào sổ tiết kiệm', 'Swept to Savings Ledger')}</p>
+                  </div>
+                </div>
+
+                {/* Big 1-year highlight */}
+                <div className="mt-4 rounded-[22px] bg-gradient-to-br from-white/[0.09] to-white/[0.03] p-5 ring-1 ring-white/10">
+                  <p className="text-[12px] font-medium tracking-[0.06em] text-white/55 uppercase">
+                    {t('Tích lũy dự kiến sau 1 năm (52 tuần)', 'Projected 1-Year Savings (52 Weeks)')}
+                  </p>
+                  <MoneyText
+                    value={yearlySaved}
+                    sign
+                    className="tabular mt-1.5 block text-[36px] leading-none font-bold tracking-[-0.035em] text-white sm:text-[42px]"
+                  />
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-[13px] text-[#4ade80]">
+                    <Check size={14} strokeWidth={2.5} />
+                    {milestoneText}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+                <p className="text-[12px] text-white/45">
+                  {t('Chỉ mất < 5 phút mỗi tuần để giữ vững thói quen.', 'Under 5 minutes a week to keep the habit effortless.')}
+                </p>
+                <Magnet padding={40} magnetStrength={5}>
+                  <Button to="/workspace" variant="primary" trailing={<ArrowRight size={15} strokeWidth={2} />}>
+                    {t('Thử với ngân sách của bạn', 'Try Your Budget')}
+                  </Button>
+                </Magnet>
+              </div>
+            </SpotlightCard>
           </ScrollReveal>
 
-          <div className="border-t border-ink/[0.1] divide-y divide-ink/[0.1]">
-            {REVENUE_STREAMS.map((s, idx) => (
-              <ScrollReveal key={s.titleEn} delay={idx * 85}>
-                <article className="grid gap-4 py-7 sm:grid-cols-[1fr_160px] sm:items-baseline sm:gap-8 sm:py-8">
-                  <div>
-                    <div className="flex items-center gap-3">
-                      <span className="tabular text-[12px] font-semibold text-muted/70">{s.index}</span>
-                      <span className="text-[11.5px] font-semibold tracking-[0.08em] text-muted uppercase">
-                        {lang === 'en' ? s.tagEn : s.tagVi}
-                      </span>
-                    </div>
-                    <h4 className="mt-2 text-[20px] font-semibold tracking-[-0.02em] text-ink">
-                      {lang === 'en' ? s.titleEn : s.titleVi}
-                    </h4>
-                    <p className="mt-2 text-[14.5px] leading-[1.65] text-muted">
-                      {lang === 'en' ? s.descEn : s.descVi}
-                    </p>
-                  </div>
-
-                  <div className="sm:text-right">
-                    <p
-                      className={
-                        s.highlight
-                          ? 'tabular text-[32px] leading-none font-semibold tracking-[-0.035em] text-terra sm:text-[36px]'
-                          : 'tabular text-[32px] leading-none font-semibold tracking-[-0.035em] text-ink sm:text-[36px]'
-                      }
+          {/* Right: Why One Loop Beats Three Separate Apps + Clean Ecosystem Sustainability */}
+          <div className="flex flex-col justify-between gap-5">
+            <div className="space-y-3.5">
+              {DIFFERENCES.map((d, idx) => {
+                const Icon = d.icon
+                return (
+                  <ScrollReveal key={d.titleEn} delay={idx * 80}>
+                    <SpotlightCard
+                      spotlightColor="rgba(232, 76, 43, 0.10)"
+                      className="rounded-[24px] bg-white p-5 shadow-card ring-1 ring-ink/[0.05] transition-transform duration-300 hover:-translate-y-0.5 sm:p-6"
                     >
-                      {lang === 'en' ? s.metricEn : s.metricVi}
-                    </p>
-                    <p className="mt-1.5 text-[12.5px] font-medium text-muted">
-                      {lang === 'en' ? s.unitEn : s.unitVi}
-                    </p>
-                  </div>
-                </article>
-              </ScrollReveal>
-            ))}
+                      <div className="flex items-start gap-4">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cream text-ink">
+                          <Icon size={18} strokeWidth={1.8} />
+                        </span>
+                        <div>
+                          <h3 className="text-[16.5px] leading-[1.3] font-semibold tracking-[-0.015em] text-ink sm:text-[17.5px]">
+                            {lang === 'en' ? d.titleEn : d.titleVi}
+                          </h3>
+                          <p className="mt-1.5 text-[14px] leading-[1.6] text-muted">
+                            {lang === 'en' ? d.descEn : d.descVi}
+                          </p>
+                        </div>
+                      </div>
+                    </SpotlightCard>
+                  </ScrollReveal>
+                )
+              })}
+            </div>
+
+            {/* Quiet, product-native sustainability & ecosystem strip (replaces dry investor slide table) */}
+            <ScrollReveal delay={220}>
+              <div className="rounded-[24px] bg-white/75 p-5 ring-1 ring-ink/[0.06] backdrop-blur-sm sm:px-6">
+                <p className="text-[11.5px] font-semibold tracking-[0.12em] text-terra uppercase">
+                  {t('Miễn phí tính năng cốt lõi · Bền vững cùng hệ sinh thái', 'Free Core Experience · Built to Scale')}
+                </p>
+                <p className="mt-2 text-[14px] leading-[1.6] text-muted">
+                  {t(
+                    'Người dùng dùng miễn phí thực đơn AI 7 ngày, giỏ so giá và sổ tiết kiệm. Savory vận hành bền vững từ hoa hồng đối tác siêu thị (2–5%), gói gia đình Savory Plus (49kđ/tháng) và liên kết sản phẩm tiết kiệm trên MoMo.',
+                    '7-day AI plans, real-price carts, and the savings ledger stay free. Savory grows sustainably through supermarket affiliate partners (2–5%), optional Savory Plus family plans (49k VND/mo), and MoMo fintech yield referrals.',
+                  )}
+                </p>
+              </div>
+            </ScrollReveal>
           </div>
         </div>
       </div>

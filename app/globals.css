@@ -156,6 +156,18 @@
   animation: live-dot 1.4s ease-in-out infinite;
 }
 
+@keyframes savory-shine {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: -100% 50%;
+  }
+}
+.savory-shiny-text {
+  animation: savory-shine 4.2s linear infinite;
+}
+
 @keyframes savory-marquee {
   0% {
     transform: translate3d(0, 0, 0);

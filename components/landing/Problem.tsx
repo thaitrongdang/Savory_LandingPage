@@ -1,12 +1,18 @@
 'use client'
 
+import { useState } from 'react'
+import { ArrowRight, Sparkles } from 'lucide-react'
 import { images } from '@/data/mock'
-import { BlurText, ScrollReveal } from '@/components/effects/ReactBits'
+import { CountUp, RotatingText, ScrollReveal, ShinyText, TiltedCard } from '@/components/effects/ReactBits'
 import { useLang } from '@/state/LanguageContext'
+import { cn } from '@/lib/format'
 
-interface MetricRow {
-  figureVi: string
-  figureEn: string
+interface Story {
+  id: string
+  numTo: number
+  numPrefix?: string
+  numSuffixVi: string
+  numSuffixEn: string
   unitVi: string
   unitEn: string
   titleVi: string
@@ -15,136 +21,203 @@ interface MetricRow {
   descEn: string
   sourceVi: string
   sourceEn: string
-  accent?: boolean
+  img: string
+  beforeVi: string
+  beforeEn: string
+  afterVi: string
+  afterEn: string
 }
 
-const METRICS: MetricRow[] = [
+const STORIES: Story[] = [
   {
-    figureVi: '37,3',
-    figureEn: '37.3',
+    id: 'time',
+    numTo: 37,
+    numSuffixVi: ',3',
+    numSuffixEn: '.3',
     unitVi: 'phút / bữa',
     unitEn: 'min / meal',
-    titleVi: 'Mệt mỏi vì câu hỏi “hôm nay ăn gì?”',
-    titleEn: 'Daily decision fatigue',
-    descVi: 'Lên thực đơn, cân dinh dưỡng và chuẩn bị từng bữa ở đô thị Việt Nam âm thầm ngốn hàng giờ mỗi tuần sau giờ làm.',
-    descEn: 'Deciding what to cook, balancing nutrition, and prepping meals in urban Vietnam quietly drains hours every week.',
+    titleVi: 'Áp lực “hôm nay ăn gì?” mỗi chiều',
+    titleEn: 'The daily “what’s for dinner?” drain',
+    descVi: 'Nghĩ món, cân dinh dưỡng rồi sơ chế ở đô thị Việt Nam âm thầm lấy mất hàng giờ mỗi tuần sau giờ làm.',
+    descEn: 'Deciding what to cook, balancing nutrition, and prepping in urban Vietnam quietly drains hours every week.',
     sourceVi: 'Vietnam Food System Baseline Assessment',
     sourceEn: 'Vietnam Food System Baseline Assessment',
-    accent: true,
+    img: images.comnha,
+    beforeVi: '37,3 phút xoay xở mỗi bữa',
+    beforeEn: '37.3 min deciding & prepping',
+    afterVi: '< 5 phút chốt trọn 14 bữa tuần với Savory AI',
+    afterEn: '< 5 min/week for a full 14-meal AI plan',
   },
   {
-    figureVi: '+4,03%',
-    figureEn: '+4.03%',
-    unitVi: 'CPI ăn uống',
+    id: 'price',
+    numTo: 4,
+    numPrefix: '+',
+    numSuffixVi: ',03%',
+    numSuffixEn: '.03%',
+    unitVi: 'giá ăn uống tăng',
     unitEn: 'food CPI rise',
-    titleVi: 'Thực đơn tách rời giá siêu thị thật',
-    titleEn: 'Disconnected from real prices',
-    descVi: 'Công thức nấu ăn hiếm khi phản ánh biến động giá thực phẩm — đến lúc thanh toán mới thấy giỏ hàng vượt ngân sách.',
-    descEn: 'Recipe apps rarely reflect shifting supermarket prices — families only discover overspending at checkout.',
+    titleVi: 'Thực đơn rời rạc khỏi giá siêu thị thật',
+    titleEn: 'Meal plans blind to live grocery prices',
+    descVi: 'Lên món theo cảm hứng mà không thấy giá thật — đến quầy tính tiền mới giật mình vì hóa đơn vượt ngân sách.',
+    descEn: 'Picking recipes without real shelf prices means families only notice overspending at checkout.',
     sourceVi: 'Tổng cục Thống kê Việt Nam · CPI 2024',
     sourceEn: 'National Statistics Office of Vietnam · 2024 CPI',
+    img: images.groceries,
+    beforeVi: 'Đi chợ cảm tính, dễ vọt ngân sách',
+    beforeEn: 'Guessing shelf prices at checkout',
+    afterVi: 'Khóa cứng ngân sách theo 3.621 SKU Co.op & GO!',
+    afterEn: 'Locked to 3,621 live Co.op Online & GO! SKUs',
   },
   {
-    figureVi: '9M',
-    figureEn: '9M',
-    unitVi: 'tấn / năm',
-    unitEn: 'tonnes / yr',
-    titleVi: 'Lãng phí thực phẩm, chưa gắn tiết kiệm',
-    titleEn: 'No link to real savings',
-    descVi: 'Nguyên liệu mua dư bị bỏ quên trong tủ lạnh biến ngân sách đi chợ thành lãng phí thay vì khoản tích lũy cuối tuần.',
-    descEn: 'Unused, over-bought ingredients turn weekly grocery spending into waste instead of measurable savings.',
+    id: 'waste',
+    numTo: 9,
+    numSuffixVi: 'M',
+    numSuffixEn: 'M',
+    unitVi: 'tấn lãng phí / năm',
+    unitEn: 'tonnes wasted / yr',
+    titleVi: 'Đồ mua dư nằm quên trong tủ lạnh',
+    titleEn: 'Over-bought ingredients turning to waste',
+    descVi: 'Nguyên liệu mua lẻ không dùng hết biến tiền đi chợ thành lãng phí thay vì khoản tích lũy nhìn thấy được.',
+    descEn: 'Forgotten half-used groceries quietly drain your food budget instead of building weekly savings.',
     sourceVi: 'Ngo et al., Agricultural & Food Economics (2025)',
     sourceEn: 'Ngo et al., Agricultural & Food Economics (2025)',
+    img: images.trung,
+    beforeVi: 'Mua dư nguyên liệu, khó thấy tiền tiết kiệm',
+    beforeEn: 'Unused pantry items & invisible savings',
+    afterVi: 'Tự trừ đồ có sẵn · gom ~110kđ/tuần vào sổ tiết kiệm',
+    afterEn: 'Auto-deducts pantry · sweeps ~110kđ/wk to savings',
   },
 ]
 
 export function Problem() {
   const { lang, t } = useLang()
+  const [active, setActive] = useState(0)
+  const current = STORIES[active]
+
+  const rotatingWords =
+    lang === 'en' ? ['time.', 'money.', 'good food.'] : ['thời gian.', 'tiền bạc.', 'thực phẩm.']
 
   return (
     <section id="van-de" className="scroll-mt-24 py-16 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-8">
-        <div className="grid gap-12 lg:grid-cols-[0.95fr_1.15fr] lg:items-start lg:gap-16">
-          {/* Left column: Editorial thesis + warm culinary photography */}
-          <ScrollReveal>
-            <div className="lg:sticky lg:top-28">
-              <p className="text-[12.5px] font-semibold tracking-[0.14em] text-terra uppercase">
-                {t('Vấn đề & Thực tế', 'Problem & Insight')}
-              </p>
-              <h2 className="mt-3 text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-ink sm:text-[46px]">
-                <BlurText
-                  key={lang}
-                  text={t(
-                    'Bữa ăn mỗi ngày đang lấy đi thời gian, tiền bạc và thực phẩm.',
-                    'Everyday food decisions cost time, money, and food.',
-                  )}
-                  delay={45}
-                />
-              </h2>
-              <p className="mt-5 max-w-[460px] text-[15.5px] leading-[1.65] text-muted sm:text-[16.5px]">
-                {t(
-                  'Một Future Workspace lấy con người làm trung tâm không chỉ giúp ta làm nhanh hơn ở văn phòng — mà còn giải phóng tâm trí khỏi áp lực cơm nước và chi tiêu mỗi ngày.',
-                  'A human-centered Future Workspace doesn’t just make us faster at the office — it frees our minds from daily meal and money stress.',
-                )}
-              </p>
+        <ScrollReveal>
+          <div className="max-w-[780px]">
+            <p className="text-[12.5px] font-semibold tracking-[0.14em] uppercase">
+              <ShinyText text={t('Vì sao Savory ra đời', 'Why Savory Exists')} />
+            </p>
+            <h2 className="mt-3 text-[32px] leading-[1.12] font-semibold tracking-[-0.035em] text-ink sm:text-[48px]">
+              {t('Bữa cơm nhà không nên lấy đi ', 'Home cooking shouldn’t cost you ')}
+              <RotatingText key={lang} texts={rotatingWords} className="text-terra" />
+            </h2>
+            <p className="mt-4 max-w-[580px] text-[15.5px] leading-[1.65] text-muted sm:text-[17px]">
+              {t(
+                'Một Future Workspace lấy con người làm trung tâm không chỉ giúp ta làm nhanh hơn ở văn phòng — mà còn giải phóng tâm trí khỏi áp lực cơm nước và chi tiêu mỗi ngày.',
+                'A human-centered Future Workspace doesn’t just make us faster at the office — it frees our minds from daily meal and money stress.',
+              )}
+            </p>
+          </div>
+        </ScrollReveal>
 
-              {/* Editorial real-life photography frame */}
-              <div className="relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-[26px] bg-cream-deep shadow-[0_24px_56px_-28px_rgba(25,26,24,0.35)] ring-1 ring-ink/[0.06]">
-                <img
-                  src={images.groceries}
-                  alt={t('Nguyên liệu đi chợ tuần cho gia đình Việt', 'Weekly fresh groceries for a Vietnamese household')}
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#191A18]/75 via-[#191A18]/15 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-white sm:p-6">
-                  <div>
-                    <p className="text-[11px] font-semibold tracking-[0.12em] text-white/65 uppercase">
-                      {t('Thực trạng đô thị Việt Nam', 'Urban Vietnam Reality')}
+        {/* Interactive 2-column Product Story Stage */}
+        <div className="mt-10 grid gap-8 sm:mt-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-12">
+          {/* Left: Interactive Story Selector with live CountUp */}
+          <div className="space-y-3">
+            {STORIES.map((s, idx) => {
+              const isOn = idx === active
+              return (
+                <ScrollReveal key={s.id} delay={idx * 75}>
+                  <button
+                    type="button"
+                    onClick={() => setActive(idx)}
+                    onMouseEnter={() => setActive(idx)}
+                    className={cn(
+                      'group w-full rounded-[24px] p-5 text-left transition-all duration-300 sm:p-6',
+                      isOn
+                        ? 'bg-white shadow-[0_20px_50px_-24px_rgba(25,26,24,0.22)] ring-1 ring-ink/[0.08]'
+                        : 'bg-transparent ring-1 ring-ink/[0.06] hover:bg-white/60',
+                    )}
+                  >
+                    <div className="flex items-start gap-4 sm:gap-6">
+                      <div className="w-[104px] shrink-0 sm:w-[126px]">
+                        <p
+                          className={cn(
+                            'tabular text-[34px] leading-none font-semibold tracking-[-0.04em] transition-colors sm:text-[42px]',
+                            isOn ? 'text-terra' : 'text-ink/80 group-hover:text-ink',
+                          )}
+                        >
+                          <CountUp
+                            to={s.numTo}
+                            prefix={s.numPrefix ?? ''}
+                            suffix={lang === 'en' ? s.numSuffixEn : s.numSuffixVi}
+                            separator=""
+                          />
+                        </p>
+                        <p className="mt-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">
+                          {lang === 'en' ? s.unitEn : s.unitVi}
+                        </p>
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-[17px] leading-[1.3] font-semibold tracking-[-0.015em] text-ink sm:text-[19px]">
+                          {lang === 'en' ? s.titleEn : s.titleVi}
+                        </h3>
+                        <p className="mt-1.5 text-[14px] leading-[1.6] text-muted">
+                          {lang === 'en' ? s.descEn : s.descVi}
+                        </p>
+                        <p className="mt-2.5 text-[11.5px] text-muted/75">
+                          {lang === 'en' ? s.sourceEn : s.sourceVi}
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                </ScrollReveal>
+              )
+            })}
+          </div>
+
+          {/* Right: 3D TiltedCard Photography Stage with Before -> Savory live glass card */}
+          <ScrollReveal delay={120}>
+            <TiltedCard maxTilt={5} className="w-full">
+              <div className="relative aspect-[4/4.3] w-full overflow-hidden rounded-[28px] bg-[#191A18] shadow-[0_28px_70px_-24px_rgba(25,26,24,0.38)] ring-1 ring-ink/[0.08] sm:aspect-[4/4.2] sm:rounded-[32px]">
+                {STORIES.map((s, idx) => (
+                  <img
+                    key={s.id}
+                    src={s.img}
+                    alt={lang === 'en' ? s.titleEn : s.titleVi}
+                    className={cn(
+                      'absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out',
+                      idx === active ? 'scale-100 opacity-100' : 'scale-105 opacity-0',
+                    )}
+                  />
+                ))}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#141413]/90 via-[#141413]/25 to-transparent" />
+
+                {/* Floating frosted Before -> With Savory contrast card */}
+                <div className="absolute inset-x-4 bottom-4 sm:inset-x-6 sm:bottom-6">
+                  <div className="rounded-[22px] bg-white/92 p-4 shadow-float ring-1 ring-white/60 backdrop-blur-xl sm:p-5">
+                    <div className="flex items-center gap-2 text-[11.5px] font-semibold tracking-[0.06em] text-muted uppercase">
+                      <span className="h-2 w-2 rounded-full bg-ink/25" />
+                      {t('Trước đây', 'Before')}
+                    </div>
+                    <p className="mt-1 text-[14px] text-ink/65 line-through decoration-ink/30 sm:text-[15px]">
+                      {lang === 'en' ? current.beforeEn : current.beforeVi}
                     </p>
-                    <p className="mt-1 text-[15px] leading-snug font-medium text-white/95 sm:text-[16px]">
-                      {t('3 chi phí ẩn sau mỗi tuần tự đi chợ và nấu ăn tại nhà.', 'Three hidden costs behind every week of home cooking.')}
+
+                    <div className="my-3 h-px bg-ink/[0.08]" />
+
+                    <div className="flex items-center gap-1.5 text-[11.5px] font-semibold tracking-[0.06em] text-terra uppercase">
+                      <Sparkles size={12.5} strokeWidth={2.2} />
+                      {t('Cùng Savory', 'With Savory')}
+                    </div>
+                    <p className="mt-1 flex items-center justify-between gap-2 text-[15px] leading-snug font-semibold text-ink sm:text-[16.5px]">
+                      <span>{lang === 'en' ? current.afterEn : current.afterVi}</span>
+                      <ArrowRight size={16} className="shrink-0 text-terra" />
                     </p>
                   </div>
                 </div>
               </div>
-            </div>
+            </TiltedCard>
           </ScrollReveal>
-
-          {/* Right column: Borderless Swiss editorial ledger */}
-          <div className="border-t border-ink/[0.1] divide-y divide-ink/[0.1]">
-            {METRICS.map((item, idx) => (
-              <ScrollReveal key={item.titleEn} delay={idx * 90}>
-                <article className="grid gap-4 py-8 sm:grid-cols-[175px_1fr] sm:items-baseline sm:gap-8 sm:py-10">
-                  <div>
-                    <p
-                      className={
-                        item.accent
-                          ? 'tabular text-[48px] leading-none font-semibold tracking-[-0.045em] text-terra sm:text-[58px]'
-                          : 'tabular text-[48px] leading-none font-semibold tracking-[-0.045em] text-ink sm:text-[58px]'
-                      }
-                    >
-                      {lang === 'en' ? item.figureEn : item.figureVi}
-                    </p>
-                    <p className="mt-2 text-[12.5px] font-medium tracking-[0.04em] text-muted uppercase">
-                      {lang === 'en' ? item.unitEn : item.unitVi}
-                    </p>
-                  </div>
-
-                  <div>
-                    <h3 className="text-[20px] leading-[1.25] font-semibold tracking-[-0.02em] text-ink sm:text-[22px]">
-                      {lang === 'en' ? item.titleEn : item.titleVi}
-                    </h3>
-                    <p className="mt-2.5 text-[15px] leading-[1.65] text-muted">
-                      {lang === 'en' ? item.descEn : item.descVi}
-                    </p>
-                    <p className="mt-3.5 text-[12px] tracking-[0.01em] text-muted/75">
-                      {lang === 'en' ? item.sourceEn : item.sourceVi}
-                    </p>
-                  </div>
-                </article>
-              </ScrollReveal>
-            ))}
-          </div>
         </div>
       </div>
     </section>

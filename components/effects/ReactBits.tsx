@@ -757,3 +757,85 @@ export function RoutePreloader() {
     </div>
   )
 }
+
+/**
+ * 10. RotatingText — inspired by https://reactbits.dev/text-animations/rotating-text
+ * Smoothly cycles phrases inside a crisp masked pill with spring-like vertical glide.
+ */
+export function RotatingText({
+  texts,
+  intervalMs = 2600,
+  className,
+}: {
+  texts: string[]
+  intervalMs?: number
+  className?: string
+}) {
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    setIndex(0)
+    if (texts.length <= 1) return
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return
+    const id = window.setInterval(() => {
+      setIndex((i) => (i + 1) % texts.length)
+    }, intervalMs)
+    return () => window.clearInterval(id)
+  }, [texts, intervalMs])
+
+  return (
+    <span className={cn('relative inline-grid overflow-hidden align-baseline', className)}>
+      {texts.map((word, i) => {
+        const active = i === index
+        const prev = i === (index - 1 + texts.length) % texts.length
+        return (
+          <span
+            key={`${word}-${i}`}
+            aria-hidden={!active}
+            className="col-start-1 row-start-1 inline-block transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+            style={{
+              opacity: active ? 1 : 0,
+              transform: active
+                ? 'translate3d(0, 0%, 0)'
+                : prev
+                  ? 'translate3d(0, -110%, 0)'
+                  : 'translate3d(0, 110%, 0)',
+              filter: active ? 'blur(0px)' : 'blur(4px)',
+            }}
+          >
+            {word}
+          </span>
+        )
+      })}
+    </span>
+  )
+}
+
+/**
+ * 11. ShinyText — inspired by https://reactbits.dev/text-animations/shiny-text
+ * Soft metallic shimmer gliding smoothly across eyebrow labels & badges.
+ */
+export function ShinyText({
+  text,
+  className,
+  dark = false,
+}: {
+  text: string
+  className?: string
+  dark?: boolean
+}) {
+  return (
+    <span
+      className={cn('savory-shiny-text inline-block bg-clip-text text-transparent', className)}
+      style={{
+        backgroundImage: dark
+          ? 'linear-gradient(120deg, rgba(255,255,255,0.62) 40%, rgba(255,255,255,1) 50%, rgba(255,255,255,0.62) 60%)'
+          : 'linear-gradient(120deg, #E84C2B 35%, #FF9E7A 50%, #E84C2B 65%)',
+        backgroundSize: '220% 100%',
+      }}
+    >
+      {text}
+    </span>
+  )
+}
