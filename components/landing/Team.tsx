@@ -41,6 +41,8 @@ const MEMBERS: Member[] = [
     role: 'DevOps & Backend Developer',
     bioVi: 'Kiến trúc Supabase, hệ thống so giá siêu thị thật, thanh toán VietQR & sổ tiết kiệm.',
     bioEn: 'Supabase architecture, live supermarket pricing engine, VietQR payments & savings ledger.',
+    photo: '/assets/team/quang-dung.jpg',
+    photoPos: 'object-[50%_22%]',
     icon: Code2,
     pillCls: 'bg-info-wash text-info',
     placeholderBg: 'from-slate-deep via-[#22272c] to-[#191a18]',
