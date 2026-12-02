@@ -43,6 +43,7 @@ export function SampleMenu() {
                 />
               </h2>
               <div className="mt-4 flex flex-wrap gap-2 sm:mt-5">
+                <Badge tone="neutral">{t('364+ công thức AI', '364+ AI recipes')}</Badge>
                 <Badge tone="neutral">{t('2 người · Duy trì', '2 people · Maintain')}</Badge>
                 <Badge tone="alert">{t('Không tôm, không đậu phộng', 'No shrimp, no peanuts')}</Badge>
                 <Badge tone="amber">{t('Không cay', 'Non-spicy')}</Badge>
@@ -53,8 +54,8 @@ export function SampleMenu() {
             </div>
             <span className="hidden md:inline-flex">
               <Magnet padding={44} magnetStrength={5}>
-                <Button to="/workspace/plan" variant="dark" trailing={<ArrowRight size={16} strokeWidth={1.8} />}>
-                  {t('Xem cả 14 bữa', 'View all 14 meals')}
+                <Button to="/workspace" variant="dark" trailing={<ArrowRight size={16} strokeWidth={1.8} />}>
+                  {t('Khám phá 364+ món ăn', 'Explore 364+ recipes')}
                 </Button>
               </Magnet>
             </span>
@@ -261,8 +262,8 @@ export function SampleMenu() {
             })}
           </div>
           <div className="mt-3">
-            <Button to="/workspace/plan" block variant="dark" trailing={<ArrowRight size={16} strokeWidth={1.8} />}>
-              {t('Xem cả 14 bữa', 'View all 14 meals')}
+            <Button to="/workspace" block variant="dark" trailing={<ArrowRight size={16} strokeWidth={1.8} />}>
+              {t('Khám phá 364+ món ăn', 'Explore 364+ recipes')}
             </Button>
           </div>
         </div>
