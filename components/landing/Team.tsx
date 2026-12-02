@@ -1,6 +1,6 @@
 'use client'
 
-import { Brain, Code2, Palette, type LucideIcon } from 'lucide-react'
+import { Brain, Code2, Crown, Palette, type LucideIcon } from 'lucide-react'
 import { BlurText, ScrollReveal, VeloCard } from '@/components/effects/ReactBits'
 import { useLang } from '@/state/LanguageContext'
 import { cn } from '@/lib/format'
@@ -17,6 +17,7 @@ interface Member {
   icon: LucideIcon
   pillCls: string
   placeholderBg: string
+  isLeader?: boolean
 }
 
 const MEMBERS: Member[] = [
@@ -56,6 +57,7 @@ const MEMBERS: Member[] = [
     icon: Brain,
     pillCls: 'bg-herb-wash text-herb',
     placeholderBg: 'from-herb/20 via-cream-deep to-cream',
+    isLeader: true,
   },
 ]
 
@@ -120,10 +122,18 @@ export function Team() {
 
                   {/* Member info */}
                   <div className="flex flex-1 flex-col px-1.5 pt-4 pb-1.5">
-                    <span className={cn('inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-semibold', m.pillCls)}>
-                      <Icon size={12.5} strokeWidth={2} />
-                      {m.role}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {m.isLeader && (
+                        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-ink px-3 py-1 text-[11.5px] font-semibold text-white">
+                          <Crown size={12} strokeWidth={2.1} className="text-gold" />
+                          {t('Nhóm trưởng · Leader', 'Team Leader')}
+                        </span>
+                      )}
+                      <span className={cn('inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-semibold', m.pillCls)}>
+                        <Icon size={12.5} strokeWidth={2} />
+                        {m.role}
+                      </span>
+                    </div>
                     <h3 className="mt-3 text-[20px] leading-snug font-semibold tracking-[-0.02em] text-ink sm:text-[21px]">
                       {t(m.name, m.nameEn)}
                     </h3>
