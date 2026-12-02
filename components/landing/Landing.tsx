@@ -10,8 +10,10 @@ import { VideoShowcase } from './VideoShowcase'
 import { SampleMenu } from './SampleMenu'
 import { Journey } from './Journey'
 import { Intelligence } from './Intelligence'
+import { Comparison } from './Comparison'
 import { BusinessModel } from './BusinessModel'
 import { FuturePathway } from './FuturePathway'
+import { WhySavory } from './WhySavory'
 import { Team } from './Team'
 import { Footer } from './Footer'
 
@@ -246,8 +248,10 @@ export function Landing() {
           <SampleMenu />
           <Journey />
           <Intelligence />
+          <Comparison />
           <BusinessModel />
           <FuturePathway />
+          <WhySavory />
           <Team />
         </main>
         <Footer />
