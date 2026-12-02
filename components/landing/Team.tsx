@@ -1,7 +1,7 @@
 'use client'
 
 import { Brain, Code2, Palette, type LucideIcon } from 'lucide-react'
-import { BlurText, ScrollReveal } from '@/components/effects/ReactBits'
+import { BlurText, ScrollReveal, VeloCard } from '@/components/effects/ReactBits'
 import { useLang } from '@/state/LanguageContext'
 import { cn } from '@/lib/format'
 
@@ -87,7 +87,12 @@ export function Team() {
             const Icon = m.icon
             return (
               <ScrollReveal key={m.name} delay={idx * 90}>
-                <article className="group flex h-full flex-col overflow-hidden rounded-[26px] bg-white p-3.5 shadow-card ring-1 ring-ink/[0.04] transition-all duration-300 hover:-translate-y-1 hover:shadow-float sm:rounded-[30px] sm:p-4">
+                <VeloCard
+                  maxTilt={2.2}
+                  glowColor="rgba(232, 76, 43, 0.36)"
+                  className="flex h-full flex-col rounded-[26px] bg-white p-3.5 shadow-card ring-1 ring-ink/[0.04] sm:rounded-[30px] sm:p-4"
+                >
+                  <article className="flex h-full flex-col">
                   {/* Portrait frame */}
                   <div className="relative aspect-[3/3.8] w-full overflow-hidden rounded-[20px] bg-cream-deep sm:rounded-[22px]">
                     {m.photo ? (
@@ -127,6 +132,7 @@ export function Team() {
                     </p>
                   </div>
                 </article>
+                </VeloCard>
               </ScrollReveal>
             )
           })}

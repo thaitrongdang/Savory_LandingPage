@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Ban, Check, Database, ShieldAlert, Star, Store } from 'lucide-react'
 import { cartItems, stores, storeTotal } from '@/data/mock'
 import { Button, MoneyText } from '@/components/ui'
-import { AuroraBackdrop, BlurText, Magnet, ScrollReveal, SpotlightCard } from '@/components/effects/ReactBits'
+import { AuroraBackdrop, BlurText, Magnet, ScrollReveal, VeloCard } from '@/components/effects/ReactBits'
 import { useLang } from '@/state/LanguageContext'
 import { cn } from '@/lib/format'
 
@@ -16,7 +16,7 @@ export function Intelligence() {
   const [tab, setTab] = useState<0 | 1 | 2>(0)
 
   const ragCard = (
-    <SpotlightCard spotlightColor="rgba(232, 76, 43, 0.22)" className={card}>
+    <VeloCard dark glowColor="rgba(232, 76, 43, 0.58)" className={card}>
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-alert/15 text-[#ff6b6b] sm:h-11 sm:w-11">
         <ShieldAlert size={20} strokeWidth={1.6} />
       </span>
@@ -44,11 +44,11 @@ export function Intelligence() {
           </li>
         ))}
       </ul>
-    </SpotlightCard>
+    </VeloCard>
   )
 
   const priceCard = (
-    <SpotlightCard spotlightColor="rgba(59, 130, 246, 0.22)" className={card}>
+    <VeloCard dark glowColor="rgba(74, 222, 128, 0.55)" className={card}>
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-info/20 text-[#7aa2ff] sm:h-11 sm:w-11">
         <Store size={20} strokeWidth={1.6} />
       </span>
@@ -74,11 +74,11 @@ export function Intelligence() {
           </div>
         ))}
       </div>
-    </SpotlightCard>
+    </VeloCard>
   )
 
   const tasteCard = (
-    <SpotlightCard spotlightColor="rgba(245, 177, 0, 0.20)" className={card}>
+    <VeloCard dark glowColor="rgba(245, 177, 0, 0.55)" className={card}>
       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold/15 text-gold sm:h-11 sm:w-11">
         <Star size={20} strokeWidth={1.6} />
       </span>
@@ -112,7 +112,7 @@ export function Intelligence() {
           <span className="text-right text-[#fbbf24]">{t('Đã loại khỏi gợi ý', 'Excluded from picks')}</span>
         </div>
       </div>
-    </SpotlightCard>
+    </VeloCard>
   )
 
   const cards = [ragCard, priceCard, tasteCard]

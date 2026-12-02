@@ -187,7 +187,18 @@
 
 html.landing-smooth-snap {
   scroll-behavior: smooth;
-  scroll-padding-top: 76px;
+  scroll-padding-top: 84px;
+}
+
+/* Gentle, non-jerky proximity snap on desktop only — softly settles when pausing near a section edge */
+@media (min-width: 1024px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.landing-smooth-snap {
+    scroll-snap-type: y proximity;
+  }
+  html.landing-smooth-snap main > section {
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

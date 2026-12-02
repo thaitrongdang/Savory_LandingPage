@@ -853,3 +853,96 @@ export function ShinyText({
     </span>
   )
 }
+
+/**
+ * 12. VeloCard — Velo-inspired luxury artistic hover card:
+ * Buoyant elevation + subtle 3D cursor tilt + specular border rim glow + soft interior spotlight.
+ */
+export function VeloCard({
+  children,
+  dark = false,
+  glowColor,
+  maxTilt = 2.6,
+  className,
+}: {
+  children: ReactNode
+  dark?: boolean
+  glowColor?: string
+  maxTilt?: number
+  className?: string
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [hovered, setHovered] = useState(false)
+  const [pos, setPos] = useState({ x: 0, y: 0 })
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 })
+
+  const rimColor = glowColor ?? (dark ? 'rgba(232, 76, 43, 0.55)' : 'rgba(232, 76, 43, 0.34)')
+  const fillColor = dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(232, 76, 43, 0.06)'
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = ref.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    const px = x / rect.width
+    const py = y / rect.height
+    setPos({ x, y })
+    setTilt({
+      rx: (0.5 - py) * maxTilt * 2,
+      ry: (px - 0.5) * maxTilt * 2,
+    })
+  }
+
+  const handleLeave = () => {
+    setHovered(false)
+    setTilt({ rx: 0, ry: 0 })
+  }
+
+  return (
+    <div
+      ref={ref}
+      onMouseMove={handleMove}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={handleLeave}
+      style={{
+        transform: hovered
+          ? `perspective(1000px) translate3d(0, -6px, 0) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`
+          : 'perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg)',
+        transition: hovered
+          ? 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1)'
+          : 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1)',
+        boxShadow: hovered
+          ? dark
+            ? '0 32px 68px -22px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.14)'
+            : '0 28px 60px -22px rgba(25, 26, 24, 0.18), 0 0 0 1px rgba(232, 76, 43, 0.14)'
+          : undefined,
+      }}
+      className={cn('group relative overflow-hidden will-change-transform', className)}
+    >
+      {/* 1. Cursor-tracking specular 1px rim glow */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300"
+        style={{
+          opacity: hovered ? 1 : 0,
+          padding: '1.2px',
+          background: `radial-gradient(280px circle at ${pos.x}px ${pos.y}px, ${rimColor}, transparent 68%)`,
+          WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+          WebkitMaskComposite: 'xor',
+          maskComposite: 'exclude',
+        }}
+      />
+      {/* 2. Soft internal surface light sweep */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-400"
+        style={{
+          opacity: hovered ? 1 : 0,
+          background: `radial-gradient(360px circle at ${pos.x}px ${pos.y}px, ${fillColor}, transparent 72%)`,
+        }}
+      />
+      <div className="relative z-10 h-full">{children}</div>
+    </div>
+  )
+}

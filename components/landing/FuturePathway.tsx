@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react'
 import { ArrowRight, Camera, Check, Sparkles, TrendingUp, Users, Wallet } from 'lucide-react'
-import { BlurText, Magnet, ScrollReveal, ShinyText, SpotlightCard, TiltedCard } from '@/components/effects/ReactBits'
+import { BlurText, Magnet, ScrollReveal, ShinyText, TiltedCard, VeloCard } from '@/components/effects/ReactBits'
 import { Button, ProgressRing } from '@/components/ui'
 import { useLang } from '@/state/LanguageContext'
 import { cn } from '@/lib/format'
@@ -247,9 +247,10 @@ export function FuturePathway() {
 
         {/* Interactive Showcase Stage */}
         <ScrollReveal delay={100}>
-          <SpotlightCard
-            spotlightColor={activeIdx === 2 ? 'rgba(165, 0, 100, 0.10)' : 'rgba(232, 76, 43, 0.10)'}
-            className="mt-8 rounded-[28px] bg-white/85 p-6 shadow-card ring-1 ring-ink/[0.06] backdrop-blur-sm sm:mt-10 sm:rounded-[34px] sm:p-8 lg:p-11"
+          <VeloCard
+            maxTilt={1.2}
+            glowColor={activeIdx === 2 ? 'rgba(165, 0, 100, 0.42)' : 'rgba(232, 76, 43, 0.36)'}
+            className="mt-8 rounded-[28px] bg-white/90 p-6 shadow-card ring-1 ring-ink/[0.06] backdrop-blur-sm sm:mt-10 sm:rounded-[34px] sm:p-8 lg:p-11"
           >
             <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-12">
               <div key={cur.id} className="animate-fade-in">
@@ -296,7 +297,7 @@ export function FuturePathway() {
                 {cur.preview(t)}
               </TiltedCard>
             </div>
-          </SpotlightCard>
+          </VeloCard>
         </ScrollReveal>
       </div>
     </section>

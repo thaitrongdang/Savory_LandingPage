@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { ArrowRight, Check, PiggyBank, ShoppingBasket, Sparkles, UtensilsCrossed } from 'lucide-react'
-import { BlurText, Magnet, ScrollReveal, ShinyText, SpotlightCard } from '@/components/effects/ReactBits'
+import { BlurText, Magnet, ScrollReveal, ShinyText, VeloCard } from '@/components/effects/ReactBits'
 import { Button, MoneyText } from '@/components/ui'
 import { useLang } from '@/state/LanguageContext'
 import { cn } from '@/lib/format'
@@ -71,10 +71,12 @@ export function BusinessModel() {
         </ScrollReveal>
 
         <div className="mt-10 grid gap-6 sm:mt-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-stretch lg:gap-8">
-          {/* Left: Interactive Weekly Budget & Annual Savings Calculator (Dark Obsidian SpotlightCard) */}
+          {/* Left: Interactive Weekly Budget & Annual Savings Calculator (Dark Obsidian VeloCard) */}
           <ScrollReveal>
-            <SpotlightCard
-              spotlightColor="rgba(232, 76, 43, 0.22)"
+            <VeloCard
+              dark
+              maxTilt={1.6}
+              glowColor="rgba(232, 76, 43, 0.58)"
               className="flex h-full flex-col justify-between rounded-[28px] bg-[#191A18] p-6 text-white shadow-[0_28px_72px_-28px_rgba(25,26,24,0.5)] ring-1 ring-white/10 sm:rounded-[34px] sm:p-8 lg:p-9"
             >
               <div>
@@ -166,7 +168,7 @@ export function BusinessModel() {
                   </Button>
                 </Magnet>
               </div>
-            </SpotlightCard>
+            </VeloCard>
           </ScrollReveal>
 
           {/* Right: Why One Loop Beats Three Separate Apps + Clean Ecosystem Sustainability */}
@@ -176,24 +178,31 @@ export function BusinessModel() {
                 const Icon = d.icon
                 return (
                   <ScrollReveal key={d.titleEn} delay={idx * 80}>
-                    <SpotlightCard
-                      spotlightColor="rgba(232, 76, 43, 0.10)"
-                      className="rounded-[24px] bg-white p-5 shadow-card ring-1 ring-ink/[0.05] transition-transform duration-300 hover:-translate-y-0.5 sm:p-6"
+                    <VeloCard
+                      maxTilt={2.4}
+                      glowColor="rgba(232, 76, 43, 0.38)"
+                      className="rounded-[24px] bg-white p-5 shadow-card ring-1 ring-ink/[0.05] sm:p-6"
                     >
                       <div className="flex items-start gap-4">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cream text-ink">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cream text-ink transition-colors group-hover:bg-terra-wash group-hover:text-terra">
                           <Icon size={18} strokeWidth={1.8} />
                         </span>
-                        <div>
-                          <h3 className="text-[16.5px] leading-[1.3] font-semibold tracking-[-0.015em] text-ink sm:text-[17.5px]">
-                            {lang === 'en' ? d.titleEn : d.titleVi}
-                          </h3>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <h3 className="text-[16.5px] leading-[1.3] font-semibold tracking-[-0.015em] text-ink sm:text-[17.5px]">
+                              {lang === 'en' ? d.titleEn : d.titleVi}
+                            </h3>
+                            <ArrowRight
+                              size={15}
+                              className="mt-1 shrink-0 text-ink/25 transition-all duration-300 group-hover:translate-x-1 group-hover:text-terra"
+                            />
+                          </div>
                           <p className="mt-1.5 text-[14px] leading-[1.6] text-muted">
                             {lang === 'en' ? d.descEn : d.descVi}
                           </p>
                         </div>
                       </div>
-                    </SpotlightCard>
+                    </VeloCard>
                   </ScrollReveal>
                 )
               })}

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { ArrowRight, Sparkles } from 'lucide-react'
 import { images } from '@/data/mock'
-import { CountUp, RotatingText, ScrollReveal, ShinyText, TiltedCard } from '@/components/effects/ReactBits'
+import { CountUp, RotatingText, ScrollReveal, ShinyText, TiltedCard, VeloCard } from '@/components/effects/ReactBits'
 import { useLang } from '@/state/LanguageContext'
 import { cn } from '@/lib/format'
 
@@ -125,54 +125,69 @@ export function Problem() {
               const isOn = idx === active
               return (
                 <ScrollReveal key={s.id} delay={idx * 75}>
-                  <button
-                    type="button"
-                    onClick={() => setActive(idx)}
-                    onMouseEnter={() => setActive(idx)}
+                  <VeloCard
+                    maxTilt={2.2}
+                    glowColor="rgba(232, 76, 43, 0.42)"
                     className={cn(
-                      'group w-full rounded-[24px] p-5 text-left transition-all duration-300 sm:p-6',
+                      'rounded-[24px] transition-colors duration-300',
                       isOn
                         ? 'bg-white shadow-[0_20px_50px_-24px_rgba(25,26,24,0.22)] ring-1 ring-ink/[0.08]'
-                        : 'bg-transparent ring-1 ring-ink/[0.06] hover:bg-white/60',
+                        : 'bg-white/55 ring-1 ring-ink/[0.06] hover:bg-white',
                     )}
                   >
-                    <div className="flex items-start gap-4 sm:gap-6">
-                      <div className="w-[132px] shrink-0 sm:w-[164px]">
-                        <p
-                          className={cn(
-                            'tabular text-[32px] leading-none font-semibold tracking-[-0.04em] whitespace-nowrap transition-colors sm:text-[40px]',
-                            isOn ? 'text-terra' : 'text-ink/80 group-hover:text-ink',
-                          )}
-                        >
-                          <CountUp
-                            to={s.numTo}
-                            decimals={s.decimals}
-                            decimalChar={lang === 'en' ? '.' : ','}
-                            prefix={s.numPrefix ?? ''}
-                            suffix={s.numSuffix ?? ''}
-                            duration={1500}
-                            separator=""
-                            repeat
-                          />
-                        </p>
-                        <p className="mt-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">
-                          {lang === 'en' ? s.unitEn : s.unitVi}
-                        </p>
-                      </div>
+                    <button
+                      type="button"
+                      onClick={() => setActive(idx)}
+                      onMouseEnter={() => setActive(idx)}
+                      className="w-full p-5 text-left sm:p-6"
+                    >
+                      <div className="flex items-start gap-4 sm:gap-6">
+                        <div className="w-[132px] shrink-0 sm:w-[164px]">
+                          <p
+                            className={cn(
+                              'tabular text-[32px] leading-none font-semibold tracking-[-0.04em] whitespace-nowrap transition-colors sm:text-[40px]',
+                              isOn ? 'text-terra' : 'text-ink/80 group-hover:text-ink',
+                            )}
+                          >
+                            <CountUp
+                              to={s.numTo}
+                              decimals={s.decimals}
+                              decimalChar={lang === 'en' ? '.' : ','}
+                              prefix={s.numPrefix ?? ''}
+                              suffix={s.numSuffix ?? ''}
+                              duration={1500}
+                              separator=""
+                              repeat
+                            />
+                          </p>
+                          <p className="mt-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">
+                            {lang === 'en' ? s.unitEn : s.unitVi}
+                          </p>
+                        </div>
 
-                      <div className="min-w-0 flex-1">
-                        <h3 className="text-[17px] leading-[1.3] font-semibold tracking-[-0.015em] text-ink sm:text-[19px]">
-                          {lang === 'en' ? s.titleEn : s.titleVi}
-                        </h3>
-                        <p className="mt-1.5 text-[14px] leading-[1.6] text-muted">
-                          {lang === 'en' ? s.descEn : s.descVi}
-                        </p>
-                        <p className="mt-2.5 text-[11.5px] text-muted/75">
-                          {lang === 'en' ? s.sourceEn : s.sourceVi}
-                        </p>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <h3 className="text-[17px] leading-[1.3] font-semibold tracking-[-0.015em] text-ink sm:text-[19px]">
+                              {lang === 'en' ? s.titleEn : s.titleVi}
+                            </h3>
+                            <ArrowRight
+                              size={15}
+                              className={cn(
+                                'mt-1 shrink-0 transition-transform duration-300 group-hover:translate-x-1',
+                                isOn ? 'text-terra' : 'text-ink/25 group-hover:text-terra',
+                              )}
+                            />
+                          </div>
+                          <p className="mt-1.5 text-[14px] leading-[1.6] text-muted">
+                            {lang === 'en' ? s.descEn : s.descVi}
+                          </p>
+                          <p className="mt-2.5 text-[11.5px] text-muted/75">
+                            {lang === 'en' ? s.sourceEn : s.sourceVi}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  </button>
+                    </button>
+                  </VeloCard>
                 </ScrollReveal>
               )
             })}
