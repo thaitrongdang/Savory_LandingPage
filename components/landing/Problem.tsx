@@ -141,12 +141,12 @@ export function Problem() {
                       onMouseEnter={() => setActive(idx)}
                       className="w-full p-5 text-left sm:p-6"
                     >
-                      <div className="flex items-start gap-4 sm:gap-6">
-                        <div className="w-[132px] shrink-0 sm:w-[164px]">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-6">
+                        <div className="shrink-0 sm:w-[206px]">
                           <p
                             className={cn(
-                              'tabular text-[32px] leading-none font-semibold tracking-[-0.04em] whitespace-nowrap transition-colors sm:text-[40px]',
-                              isOn ? 'text-terra' : 'text-ink/80 group-hover:text-ink',
+                              'tabular text-[46px] leading-[0.98] font-bold tracking-[-0.045em] whitespace-nowrap transition-colors sm:text-[54px]',
+                              isOn ? 'text-terra' : 'text-ink/85 group-hover:text-ink',
                             )}
                           >
                             <CountUp
@@ -155,12 +155,13 @@ export function Problem() {
                               decimalChar={lang === 'en' ? '.' : ','}
                               prefix={s.numPrefix ?? ''}
                               suffix={s.numSuffix ?? ''}
-                              duration={1500}
+                              duration={1800}
                               separator=""
+                              trimZeroDecimal={s.decimals === 0}
                               repeat
                             />
                           </p>
-                          <p className="mt-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">
+                          <p className="mt-2 text-[11.5px] font-semibold tracking-[0.08em] text-muted uppercase">
                             {lang === 'en' ? s.unitEn : s.unitVi}
                           </p>
                         </div>

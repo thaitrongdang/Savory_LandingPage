@@ -68,13 +68,14 @@ export function BlurText({
 export function CountUp({
   to,
   from = 0,
-  duration = 1400,
+  duration = 1750,
   decimals = 0,
   decimalChar = '.',
   prefix = '',
   suffix = '',
   separator = '.',
   repeat = false,
+  trimZeroDecimal = false,
   className,
 }: {
   to: number
@@ -87,9 +88,12 @@ export function CountUp({
   separator?: string
   /** When true, resets when scrolled out of view and re-animates on re-entry (Velo style). */
   repeat?: boolean
+  /** Roll smoothly through fractional steps, then snap cleanly to integer when finished. */
+  trimZeroDecimal?: boolean
   className?: string
 }) {
   const [val, setVal] = useState(from)
+  const [done, setDone] = useState(false)
   const [runId, setRunId] = useState(0)
   const [inView, setInView] = useState(false)
   const ref = useRef<HTMLSpanElement>(null)
@@ -97,18 +101,23 @@ export function CountUp({
   useEffect(() => {
     const el = ref.current
     if (!el) return
+    let wasVisible = false
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        if (entry.intersectionRatio >= 0.3 && !wasVisible) {
+          wasVisible = true
           setInView(true)
+          setDone(false)
           setRunId((n) => n + 1)
           if (!repeat) io.disconnect()
-        } else if (repeat) {
+        } else if (repeat && !entry.isIntersecting && wasVisible) {
+          wasVisible = false
           setInView(false)
+          setDone(false)
           setVal(from)
         }
       },
-      { threshold: 0.2 },
+      { threshold: [0, 0.3] },
     )
     io.observe(el)
     return () => io.disconnect()
@@ -119,28 +128,36 @@ export function CountUp({
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduced) {
       setVal(to)
+      setDone(true)
       return
     }
     let raf = 0
     const start = performance.now()
+    const activeDecimals = trimZeroDecimal ? Math.max(1, decimals) : decimals
     const step = (now: number) => {
       const progress = Math.min(1, (now - start) / duration)
-      const eased = 1 - Math.pow(1 - progress, 3)
+      const eased = 1 - Math.pow(1 - progress, 4)
       const next = from + (to - from) * eased
-      setVal(decimals > 0 ? Number(next.toFixed(decimals)) : Math.round(next))
-      if (progress < 1) raf = requestAnimationFrame(step)
+      setVal(activeDecimals > 0 ? Number(next.toFixed(activeDecimals)) : Math.round(next))
+      if (progress < 1) {
+        raf = requestAnimationFrame(step)
+      } else {
+        setVal(to)
+        setDone(true)
+      }
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
-  }, [inView, runId, from, to, duration, decimals])
+  }, [inView, runId, from, to, duration, decimals, trimZeroDecimal])
 
-  const fixed = decimals > 0 ? val.toFixed(decimals) : String(Math.round(val))
+  const shownDecimals = trimZeroDecimal ? (done ? 0 : Math.max(1, decimals)) : decimals
+  const fixed = shownDecimals > 0 ? val.toFixed(shownDecimals) : String(Math.round(val))
   const [intPart, fracPart] = fixed.split('.')
   const groupedInt = separator ? intPart.replace(/\B(?=(\d{3})+(?!\d))/g, separator) : intPart
   const formatted = fracPart !== undefined ? `${groupedInt}${decimalChar}${fracPart}` : groupedInt
 
   return (
-    <span ref={ref} className={cn('tabular', className)}>
+    <span ref={ref} className={cn('tabular inline-block', className)}>
       {prefix}
       {formatted}
       {suffix}
