@@ -132,35 +132,35 @@ export function Comparison() {
           </div>
         </ScrollReveal>
 
-        {/* DESKTOP: Restraint-first Swiss Editorial Table (Apple / Stripe typography-driven clarity) */}
+        {/* DESKTOP: Crisp High-Contrast Swiss Editorial Table */}
         <ScrollReveal delay={80}>
           <div className="mt-12 hidden lg:block">
-            <div className="overflow-hidden border-y border-ink/[0.12]">
+            <div className="overflow-hidden rounded-[26px] bg-white shadow-[0_24px_64px_-28px_rgba(25,26,24,0.16)] ring-1 ring-ink/[0.09]">
               <table className="w-full border-collapse text-left">
                 <colgroup>
                   <col className="w-[29%]" />
-                  <col className="w-[11.5%]" />
-                  <col className="w-[11.5%]" />
-                  <col className="w-[11.5%]" />
-                  <col className="w-[11.5%]" />
-                  <col className="w-[25%]" />
+                  <col className="w-[11%]" />
+                  <col className="w-[11%]" />
+                  <col className="w-[11%]" />
+                  <col className="w-[11%]" />
+                  <col className="w-[27%]" />
                 </colgroup>
                 <thead>
-                  <tr className="border-b border-ink/[0.12]">
-                    <th className="py-5 pr-6 align-bottom text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">
+                  <tr className="border-b border-ink/[0.1] bg-cream/70">
+                    <th className="py-5 pr-5 pl-7 align-bottom text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">
                       {t('Tiêu chí', 'Capability')}
                     </th>
                     {COMPETITORS.map((c) => (
                       <th key={c.id} className="px-3 py-5 text-center align-bottom font-normal">
-                        <span className="block text-[14px] font-semibold tracking-[-0.01em] text-ink/85">{c.name}</span>
-                        <span className="mt-0.5 block text-[11px] text-muted">{lang === 'en' ? c.roleEn : c.roleVi}</span>
+                        <span className="block text-[14.5px] font-semibold tracking-[-0.01em] text-ink">{c.name}</span>
+                        <span className="mt-0.5 block text-[11.5px] text-muted">{lang === 'en' ? c.roleEn : c.roleVi}</span>
                       </th>
                     ))}
-                    <th className="border-t-2 border-t-terra border-x border-x-ink/[0.08] bg-white px-6 py-5 align-bottom">
+                    <th className="border-l-2 border-l-terra bg-[#191A18] px-6 py-5 align-bottom text-white">
                       <div className="flex items-center justify-between gap-2">
-                        <Logo className="h-[19px]" />
-                        <span className="text-[10.5px] font-semibold tracking-[0.1em] text-terra uppercase">
-                          {t('Khép kín', 'All-in-One')}
+                        <Logo dark className="h-[20px]" />
+                        <span className="rounded-full bg-terra px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-white uppercase">
+                          {t('Tất cả trong 1', 'All-in-One')}
                         </span>
                       </div>
                     </th>
@@ -168,28 +168,28 @@ export function Comparison() {
                 </thead>
                 <tbody className="divide-y divide-ink/[0.08]">
                   {ROWS.map((row) => (
-                    <tr key={row.id} className="transition-colors duration-150 hover:bg-ink/[0.02]">
-                      <td className="py-5 pr-6 text-[14.5px] leading-snug font-medium text-ink">
+                    <tr key={row.id} className="transition-colors duration-150 hover:bg-cream/40">
+                      <td className="py-5 pr-5 pl-7 text-[15px] leading-snug font-semibold text-ink">
                         {lang === 'en' ? row.labelEn : row.labelVi}
                       </td>
                       {COMPETITORS.map((c) => {
                         const cell = row.competitors[c.id]
                         const note = lang === 'en' ? cell.noteEn : cell.noteVi
                         return (
-                          <td key={c.id} className="px-3 py-5 text-center text-[13px] text-muted">
+                          <td key={c.id} className="px-3 py-5 text-center text-[13px]">
                             {note ? (
-                              <span className="text-ink/55">{note}</span>
+                              <span className="font-medium text-ink/65">{note}</span>
                             ) : (
-                              <span aria-label={t('Không hỗ trợ', 'Not supported')} className="text-ink/20">
+                              <span aria-label={t('Không hỗ trợ', 'Not supported')} className="text-[15px] text-ink/30">
                                 —
                               </span>
                             )}
                           </td>
                         )
                       })}
-                      <td className="border-x border-x-ink/[0.08] bg-white px-6 py-5">
-                        <span className="inline-flex items-start gap-2.5 text-[14px] leading-snug font-semibold text-ink">
-                          <Check size={16} strokeWidth={2.4} className="mt-0.5 shrink-0 text-terra" />
+                      <td className="border-l-2 border-l-terra/35 bg-[#FFF4EE] px-6 py-5">
+                        <span className="inline-flex items-start gap-2.5 text-[14.5px] leading-snug font-semibold text-ink">
+                          <Check size={17} strokeWidth={2.8} className="mt-0.5 shrink-0 text-terra" />
                           <span>{lang === 'en' ? row.savoryEn : row.savoryVi}</span>
                         </span>
                       </td>
