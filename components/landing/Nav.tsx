@@ -9,9 +9,11 @@ import { Play } from 'lucide-react'
 export function Nav() {
   const { t } = useLang()
   const LINKS = [
-    { href: '#thuc-don', label: t('Thực đơn mẫu', 'Sample Menu') },
+    { href: '#van-de', label: t('Vấn đề', 'Problem') },
+    { href: '#video-ra-mat', label: 'Video' },
     { href: '#cach-hoat-dong', label: t('Cách hoạt động', 'How It Works') },
     { href: '#savory-ai', label: 'Savory AI' },
+    { href: '#lo-trinh', label: t('Lộ trình', 'Roadmap') },
     { href: '#doi-ngu', label: t('Đội ngũ', 'Team') },
   ]
 
@@ -24,10 +26,10 @@ export function Nav() {
         <Link href="/" aria-label="Savory" className="shrink-0 transition-opacity hover:opacity-80">
           <Logo />
         </Link>
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-0.5 lg:flex">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <a href={l.href} className="rounded-full px-4 py-2 text-[15px] font-medium text-muted transition-colors hover:bg-ink/[0.04] hover:text-ink">
+              <a href={l.href} className="rounded-full px-3.5 py-2 text-[14.5px] font-medium whitespace-nowrap text-muted transition-colors hover:bg-ink/[0.04] hover:text-ink">
                 {l.label}
               </a>
             </li>

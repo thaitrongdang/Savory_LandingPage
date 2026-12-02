@@ -5,9 +5,13 @@ import { ScrollProgressBar } from '@/components/effects/ReactBits'
 import { Nav } from './Nav'
 import { Hero } from './Hero'
 import { MarqueeRibbon } from './MarqueeRibbon'
+import { Problem } from './Problem'
+import { VideoShowcase } from './VideoShowcase'
 import { SampleMenu } from './SampleMenu'
 import { Journey } from './Journey'
 import { Intelligence } from './Intelligence'
+import { BusinessModel } from './BusinessModel'
+import { FuturePathway } from './FuturePathway'
 import { Team } from './Team'
 import { Footer } from './Footer'
 
@@ -38,9 +42,13 @@ export function Landing() {
         <main>
           <Hero />
           <MarqueeRibbon />
+          <Problem />
+          <VideoShowcase />
           <SampleMenu />
           <Journey />
           <Intelligence />
+          <BusinessModel />
+          <FuturePathway />
           <Team />
         </main>
         <Footer />

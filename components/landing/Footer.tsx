@@ -69,13 +69,23 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="#thuc-don" className="hover:text-ink">
-                  {t('Thực đơn mẫu', 'Sample Menu')}
+                <a href="#van-de" className="hover:text-ink">
+                  {t('Vấn đề & Thực tế', 'Problem & Insight')}
+                </a>
+              </li>
+              <li>
+                <a href="#video-ra-mat" className="hover:text-ink">
+                  {t('Phim giới thiệu', 'Launch Film')}
                 </a>
               </li>
               <li>
                 <a href="#savory-ai" className="hover:text-ink">
                   Savory AI
+                </a>
+              </li>
+              <li>
+                <a href="#lo-trinh" className="hover:text-ink">
+                  {t('Lộ trình tương lai', 'Future Pathway')}
                 </a>
               </li>
             </ul>
