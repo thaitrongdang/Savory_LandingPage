@@ -35,11 +35,11 @@ export function MarqueeRibbon() {
 
 function MomoBadge() {
   return (
-    <span className="group inline-flex items-center gap-2.5 text-ink/55 transition-colors hover:text-[#A50064]">
+    <span className="group inline-flex items-center gap-2.5 text-ink/75 transition-all duration-300 hover:text-[#A50064]">
       <img
         src="/assets/partners/momo.png"
         alt="MoMo"
-        className="h-9 w-9 rounded-[10px] object-contain opacity-85 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0"
+        className="h-9 w-9 rounded-[10px] object-contain opacity-90 transition-all duration-300 group-hover:scale-105 group-hover:opacity-100"
       />
       <span className="text-[17px] font-bold tracking-[-0.03em]">MoMo</span>
     </span>
@@ -48,15 +48,12 @@ function MomoBadge() {
 
 function BachKhoaBadge() {
   return (
-    <span className="group inline-flex items-center gap-2.5 text-ink/55 transition-colors hover:text-[#004B8D]">
-      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-ink/[0.07] text-ink/70 transition-colors group-hover:bg-[#004B8D] group-hover:text-white">
-        <svg viewBox="0 0 28 28" className="h-5 w-5" fill="none" aria-hidden>
-          <path d="M14 2.5L25 14L14 25.5L3 14L14 2.5Z" stroke="currentColor" strokeWidth="2.1" />
-          <text x="14" y="17.5" textAnchor="middle" fill="currentColor" fontSize="9.5" fontWeight="800" fontFamily="sans-serif">
-            BK
-          </text>
-        </svg>
-      </span>
+    <span className="group inline-flex items-center gap-2.5 text-ink/75 transition-all duration-300 hover:text-[#004B8D]">
+      <img
+        src="/assets/partners/bachkhoa.png"
+        alt="Bách Khoa TP.HCM (HCMUT)"
+        className="h-10 w-10 object-contain opacity-90 transition-all duration-300 group-hover:scale-105 group-hover:opacity-100"
+      />
       <span className="leading-tight">
         <span className="block text-[15px] font-bold tracking-[-0.02em]">Bách Khoa</span>
         <span className="block text-[10px] font-medium tracking-[0.06em] uppercase opacity-75">HCMUT · VNU</span>
@@ -67,14 +64,12 @@ function BachKhoaBadge() {
 
 function UtsBadge() {
   return (
-    <span className="group inline-flex items-center gap-2.5 text-ink/55 transition-colors hover:text-[#0F4BEB]">
-      <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-ink/[0.07] text-[12px] font-black tracking-[0.04em] text-ink/70 transition-colors group-hover:bg-[#0F4BEB] group-hover:text-white">
-        UTS
-      </span>
-      <span className="leading-tight">
-        <span className="block text-[15px] font-bold tracking-[-0.02em]">UTS</span>
-        <span className="block text-[10px] font-medium tracking-[0.04em] opacity-75">Sydney</span>
-      </span>
+    <span className="group inline-flex items-center gap-2 text-ink/75 transition-all duration-300 hover:text-ink">
+      <img
+        src="/assets/partners/uts.png"
+        alt="University of Technology Sydney (UTS)"
+        className="h-9 w-auto object-contain opacity-85 mix-blend-multiply transition-all duration-300 group-hover:scale-105 group-hover:opacity-100"
+      />
     </span>
   )
 }
